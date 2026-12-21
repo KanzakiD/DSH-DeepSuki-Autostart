@@ -41,13 +41,7 @@ flowchart LR
 
 ## 安装
 
-将仓库克隆到固定目录：
-
-```sh
-git clone https://github.com/KanzakiD/dsh-deepsuki-autostart.git
-```
-
-在 DSH 中打开 **插件 → 添加插件**（英文界面为 **Plugins → Add plugin**），选择该目录。安装完成后重载插件或重启 DSH，侧边栏中会出现 **DeepSuki** 入口。
+deepseek harness 首页左上角“插件”→右上角“添加插件”→粘贴“https://github.com/KanzakiD/dsh-deepsuki-autostart.git”→点击“安装”
 
 ### 使用已有 DeepSuki
 
