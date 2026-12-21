@@ -163,10 +163,13 @@ test('HTTP API serves the QR PNG, retry action, and a one-time WebUI auto-login 
     assert.equal(body.status.login.state, 'waiting_for_scan');
 
     res = await fetch(`${api}/open-webui`, { redirect: 'manual' });
-    assert.equal(res.status, 302);
-    const entryUrl = res.headers.get('location') || '';
-    assert.match(entryUrl, /^http:\/\/127\.0\.0\.1:\d+\/launch\/[a-f0-9]{48}$/);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /^text\/html;/);
     assert.equal(res.headers.get('set-cookie'), null);
+    const launcher = await res.text();
+    const entryUrl = /location\.replace\("([^"]+)"\)/.exec(launcher)?.[1] || '';
+    assert.match(entryUrl, /^http:\/\/127\.0\.0\.1:\d+\/launch\/[a-f0-9]{48}$/);
+    assert.match(launcher, new RegExp(`href="${entryUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
 
     res = await fetch(entryUrl, { redirect: 'manual' });
     assert.equal(res.status, 200);
