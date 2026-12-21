@@ -136,11 +136,12 @@ DSH 数据目录默认为 `%USERPROFILE%\.dsh`，设置 `DSH_HOME` 后使用该�
 
 ## HTTP API
 
-插件复用 DSH 的 Web 服务和同源鉴权。只有点击打开 WebUI 时，才会按需在 `127.0.0.1` 的随机端口启动一次性登录入口；入口链接 60 秒内有效且只能使用一次，插件卸载时会关闭该入口。
+插件复用 DSH 的 Web 服务和同源鉴权。WebUI 运行时，面板会在后台预取一次性登录链接；点击按钮后由浏览器直接打开该本机入口，再自动登录并进入 DeepSuki WebUI。入口链接 5 分钟内有效且只能使用一次，插件卸载时会关闭该入口。
 
 - `GET /nyako-deepsuki-v2/api/status`
 - `GET /nyako-deepsuki-v2/api/qr`：获取当前 QQ 登录二维码 PNG
-- `GET /nyako-deepsuki-v2/api/open-webui`：创建一次性登录入口并跳转到 DeepSuki WebUI
+- `GET /nyako-deepsuki-v2/api/open-webui/launch`：签发一次性登录入口链接（JSON）
+- `GET /nyako-deepsuki-v2/api/open-webui`：兼容旧入口，返回自动跳转页
 - `POST /nyako-deepsuki-v2/api/action`
 
 `POST` 请求体示例：

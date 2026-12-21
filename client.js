@@ -162,6 +162,7 @@ window.__ModuleLoader__.load({
       const [error, setError] = useState(null);
       const [note, setNote] = useState(null);
       const [busy, setBusy] = useState(null);
+      const [webuiLaunch, setWebuiLaunch] = useState(null);
       const alive = useRef(true);
 
       async function readResponse(response) {
@@ -231,6 +232,25 @@ window.__ModuleLoader__.load({
       const canLogin = phase === 'running' && managementUp && qqOnline !== true;
       const showQr = canLogin && loginState === 'waiting_for_scan';
       const canRetryLogin = canLogin && ['idle', 'waiting_for_scan', 'expired', 'cancelled', 'failed'].includes(loginState);
+      const webuiLaunchReady = Boolean(s?.startedAt);
+      useEffect(() => {
+        let stopped = false;
+        let timer = null;
+        async function mintLaunch() {
+          try {
+            const response = await fetch(`${API}/open-webui/launch`, { credentials: 'same-origin', cache: 'no-store' });
+            const body = await response.json();
+            if (!stopped && response.ok && body?.ok && body.url) setWebuiLaunch(body.url);
+          } catch (_) { /* the normal status polling/retry will refresh it */ }
+        }
+        if (webuiReady) {
+          mintLaunch();
+          timer = setInterval(mintLaunch, 45000);
+        } else {
+          setWebuiLaunch(null);
+        }
+        return () => { stopped = true; clearInterval(timer); };
+      }, [webuiReady, webuiLaunchReady]);
       let loginTone = 'muted';
       if (qqOnline === true) loginTone = 'ok';
       else if (showQr || ['waiting_for_confirmation', 'confirmed', 'authenticated'].includes(loginState)) loginTone = 'warn';
@@ -288,9 +308,9 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', disabled: working || !s, style: S.btn('secondary', working || !s), onClick: () => act('restart') }, t('restart')),
             h('button', { type: 'button', disabled: working || !s || (!anyUp && phase === 'stopped'), style: S.btn('stop', working || !s || (!anyUp && phase === 'stopped')), onClick: () => act('stop') }, t('stop')),
             h('button', { type: 'button', disabled: Boolean(busy) || phase === 'stopping', style: S.btn('secondary', Boolean(busy) || phase === 'stopping'), onClick: () => act('refresh') }, t('refresh')),
-            h('a', { href: webuiReady ? `${API}/open-webui` : undefined, target: '_blank', rel: 'noopener noreferrer',
+            h('a', { href: webuiReady && webuiLaunch ? webuiLaunch : undefined, target: '_blank', rel: 'noopener noreferrer',
               title: webuiReady ? t('loginOpenHint') : t('loginUnavailable'), 'aria-disabled': webuiReady ? undefined : 'true',
-              style: { ...S.btn('primary', !webuiReady), textDecoration: 'none', display: 'inline-flex', alignItems: 'center', pointerEvents: webuiReady ? 'auto' : 'none' } }, t('loginOpen'))),
+              style: { ...S.btn('primary', !webuiReady || !webuiLaunch), textDecoration: 'none', display: 'inline-flex', alignItems: 'center', pointerEvents: webuiReady && webuiLaunch ? 'auto' : 'none' } }, t('loginOpen'))),
           busyText ? h('div', { style: S.note('info') }, t(busyText)) : null,
           error ? h('div', { style: S.note('bad') }, error) : null,
           wd ? h('div', { style: S.watchdogRow },

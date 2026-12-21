@@ -162,6 +162,24 @@ test('HTTP API serves the QR PNG, retry action, and a one-time WebUI auto-login 
     assert.equal(body.ok, true);
     assert.equal(body.status.login.state, 'waiting_for_scan');
 
+    res = await fetch(`${api}/open-webui/launch`, { redirect: 'manual' });
+    body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.ok, true);
+    assert.match(body.url, /^http:\/\/127\.0\.0\.1:\d+\/launch\/[a-f0-9]{48}$/);
+    res = await fetch(body.url, { redirect: 'manual' });
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /^text\/html;/);
+    assert.match(res.headers.get('set-cookie') || '', /^ds_session=test-session-token;/);
+    assert.match(res.headers.get('set-cookie') || '', /SameSite=Strict/i);
+    const launched = await res.text();
+    assert.match(launched, new RegExp(`location\\.replace\\("http://127\\.0\\.0\\.1:${f.webuiPort}/"\\)`));
+    assert.doesNotMatch(launched, /webui-test-password|csrf-test/);
+
+    res = await fetch(body.url, { redirect: 'manual' });
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('set-cookie'), null);
+
     res = await fetch(`${api}/open-webui`, { redirect: 'manual' });
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') || '', /^text\/html;/);

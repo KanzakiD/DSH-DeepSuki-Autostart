@@ -50,7 +50,7 @@ function render(status) {
 }
 
 function renderTree(status) {
-  hookState = [status, null, null, null];
+  hookState = [status, null, null, null, `http://127.0.0.1:54321/launch/${'a'.repeat(48)}`];
   hookIndex = 0;
   refs = [];
   return Page({ t: (key) => dicts.zh[key] || key });
@@ -135,9 +135,9 @@ test('shows the login QR, retry action and one-click WebUI while QQ waits for sc
   assert.equal(images.length, 1);
   assert.match(images[0].props.src, /^\/nyako-deepsuki-v2\/api\/qr\?ts=/);
   assert.equal(images[0].props.alt, 'QQ 登录二维码');
-  const links = findAll(tree, (node) => node.type === 'a' && node.props.href === '/nyako-deepsuki-v2/api/open-webui');
+  const links = findAll(tree, (node) => node.type === 'a' && /\/launch\/[a-f0-9]+$/.test(node.props.href || ''));
   assert.equal(links.length, 1);
-  assert.equal(links[0].props.href, '/nyako-deepsuki-v2/api/open-webui');
+  assert.equal(links[0].props.href, `http://127.0.0.1:54321/launch/${'a'.repeat(48)}`);
   assert.equal(links[0].props.target, '_blank');
 });
 
