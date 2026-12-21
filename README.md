@@ -15,6 +15,7 @@ DSH-DeepSuki-启动器是面向 DeepSeek Harness（DSH）的本地插件，用�
 - **按依赖顺序启动**：先启动 QSign 并等待签名端口就绪，再启动 QQNT 和 WebUI，避免服务因依赖未就绪而启动失败。
 - **首次自动部署**：安装目录缺少完整程序时，从 GitHub Release 下载官方 Windows x64 一键包，校验 SHA-256 后解压。未安装 QSign 时，通过官方 WebUI 的安装接口完成部署。
 - **实时状态同步**：从 DeepSuki 管理接口读取端点信息，显示实际地址与监听状态，同时展示 QQ 登录状态和 OneBot 可用性。
+- **扫码与自动登录**：QQ 等待登录时直接显示登录二维码，并可在手机端确认后自动收起；点击「打开 WebUI 控制台」会通过一次性本机入口自动登录并打开 DeepSuki WebUI。
 - **版本检查与更新**：支持稳定版和预发布通道，可手动检查或开启自动更新。更新前校验发布包、备份旧程序，替换失败时回滚，启动失败时尝试恢复旧版本。
 - **日志脱敏**：最近事件和运行日志中的令牌、密码和密钥会被替换为 `***`。
 
@@ -74,14 +75,16 @@ deepseek harness 首页左上角“插件”→右上角“添加插件”→粘
 1. 插件检查 `deepsukiRoot` 下是否存在完整程序。缺少程序时，下载官方 DeepSuki 一键包并校验 Release 提供的 SHA-256，校验通过后解压。
 2. 如果已安装 QSign，插件会启动并等待签名端口就绪；如果未安装，则先启动 DeepSuki WebUI，登录本机管理接口，并调用官方自带的 QSign 安装器。
 3. 插件通过官方 `run_trial.py` 启动 QQNT 和 WebUI，并传入 `--defer-login`，不会自动打开浏览器。
-4. 首次使用需要通过 `http://127.0.0.1:6099` 打开 WebUI 并扫码登录。登录凭据由 DeepSuki 和 QQ 管理，插件不保存二维码或登录凭据。
+4. 首次使用可直接在启动器面板扫描 QQ 登录二维码，或点击「打开 WebUI 控制台」自动登录后继续操作。登录凭据由 DeepSuki 和 QQ 管理，插件不持久化二维码或登录凭据。
 
 ## 使用说明
 
 在 DSH 侧边栏中打开 **DeepSuki 启动器**：
 
 - 顶部为「随 DSH 启动」开关，以及整套启动、全部重启、全部停止、刷新按钮，同时显示当前运行阶段和启动时间。
-- 服务状态区域显示 QSign、QQNT、WebUI 的状态，以及从管理接口同步的 OneBot 和反向 WebSocket 端点。
+- 「QQ 扫码登录」卡片在等待扫码时显示二维码和刷新按钮，并随登录状态切换提示；手机确认后二维码自动隐藏。
+- 点击「打开 WebUI 控制台」会在新标签页打开 DeepSuki WebUI，并自动完成本机管理员登录。
+- 服务状态区域按固定的「服务 / 状态 / 详情」三列对齐，显示 QSign、QQNT、WebUI 的状态，以及从管理接口同步的 OneBot 和反向 WebSocket 端点。
 - 运行阶段下方显示自愈监控状态、重试次数、下次自愈时间和最近自愈时间；异常原因会单独标出，自愈恢复后保留为「最近异常 · 已恢复」。
 - 版本区域显示当前版本、最新版本、更新通道、自动更新开关、检查更新和更新按钮，并展示下载、校验和解压进度。
 - 最近事件区域可展开，用于查看脱敏后的运行日志。
@@ -131,9 +134,11 @@ DSH 数据目录默认为 `%USERPROFILE%\.dsh`，设置 `DSH_HOME` 后使用该�
 
 ## HTTP API
 
-插件复用 DSH 的 Web 服务和同源鉴权，不额外监听端口。
+插件复用 DSH 的 Web 服务和同源鉴权。只有点击打开 WebUI 时，才会按需在 `127.0.0.1` 的随机端口启动一次性登录入口；入口链接 60 秒内有效且只能使用一次，插件卸载时会关闭该入口。
 
 - `GET /nyako-deepsuki-v2/api/status`
+- `GET /nyako-deepsuki-v2/api/qr`：获取当前 QQ 登录二维码 PNG
+- `GET /nyako-deepsuki-v2/api/open-webui`：创建一次性登录入口并跳转到 DeepSuki WebUI
 - `POST /nyako-deepsuki-v2/api/action`
 
 `POST` 请求体示例：
@@ -148,6 +153,7 @@ DSH 数据目录默认为 `%USERPROFILE%\.dsh`，设置 `DSH_HOME` 后使用该�
 { "action": "setUpdateChannel", "channel": "prerelease" }
 { "action": "checkUpdate" }
 { "action": "applyUpdate", "tag": "可选，指定版本", "force": false }
+{ "action": "retryLogin" }
 ```
 
 ## 日志与数据目录
@@ -159,13 +165,13 @@ DSH 数据目录默认为 `%USERPROFILE%\.dsh`，设置 `DSH_HOME` 后使用该�
 | `runtime.log` | 插件运行日志，包含启停、安装和更新记录，敏感信息已脱敏 |
 | `settings.json` | 从界面保存的设置 |
 
-QQ 掉线、扫码、签名失败等问题不属于插件状态管理范围，需要查看 DeepSuki WebUI 和 QSign 自身的日志。
+插件会展示登录状态和二维码；QQ 掉线原因、账号风控或签名失败仍需要查看 DeepSuki WebUI 和 QSign 自身的日志。
 
 ## 已知限制
 
 - 仅支持 Windows x64，不支持 Linux、macOS 和 Windows ARM64。
 - 插件不提供签名服务，也不处理 QQ 掉线、账号风控或协议错误。
-- 首次登录仍需用户手动扫码，插件不接管登录流程。
+- 首次登录仍需用户用手机 QQ 手动扫码并确认，插件只负责展示二维码和打开 WebUI，不代替手机端确认。
 - 更新使用官方程序包，不会保留对程序文件的本地修改。
 
 ## License

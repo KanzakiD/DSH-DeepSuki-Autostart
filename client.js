@@ -15,6 +15,16 @@ window.__ModuleLoader__.load({
       phase_stopping: '停止中', phase_error: '启动失败', phase_installing: '安装 / 更新中', waitingLogin: '整套已就绪，QQ 等待登录',
       services: '服务状态', servicesHint: '实时同步 DeepSuki WebUI 里的端点，删除后这里会自动消失', qsign: 'QSign 签名服务',
       qqnt: 'QQNT 核心', webui: 'WebUI 控制台', normal: '正常', notRunning: '未运行', online: 'QQ 已登录', loginPending: '等待登录 / 扫码',
+      loginTitle: 'QQ 扫码登录', loginOpen: '打开 WebUI 控制台', loginOpenHint: '在新标签页打开 DeepSuki WebUI 并自动登录',
+      loginHint: '用手机 QQ 扫描下方二维码，并在手机上确认登录', loginWaitingConfirm: '已扫码，请在手机 QQ 上确认登录',
+      loginConfirmed: '已确认，正在完成登录…', loginAuthenticated: '身份验证通过，正在同步登录状态…', loginReady: 'QQ 已登录，会话在线',
+      loginIdle: '正在请求登录二维码，马上就好…', loginExpired: '二维码已过期，点击刷新重新获取',
+      loginFailed: '获取登录二维码失败，请确认签名服务正常后重试', loginCancelled: '已取消扫码登录，可重新获取二维码',
+      loginUnknown: '暂时无法读取登录状态，稍后会自动重试', loginStopped: '启动整套后，如需要登录会在这里显示二维码',
+      loginStarting: 'DeepSuki 启动中，就绪后会在这里显示二维码', loginUnavailable: '核心服务异常，恢复后会在这里显示登录二维码',
+      loginRequesting: '正在获取二维码…', loginRetry: '刷新二维码', loginRefresh: '重新获取二维码', loginScanning: '等待手机 QQ 扫码',
+      qrAlt: 'QQ 登录二维码', qrHint: '二维码只在本机显示；如已过期，点击刷新重新获取',
+      colService: '服务', colStatus: '状态', colDetail: '详情',
       notListening: '未监听', configured: '已配置', disabled: '已禁用', noEndpoints: '暂无已启用的 OneBot 端点（在 DeepSuki WebUI 添加后会自动出现在这里）',
       lastCheck: '上次检查', logs: '最近事件', noLogs: '暂无事件', autoOn: '已开启：下次 DSH 启动时自动拉起整套',
       autoOff: '已关闭：下次 DSH 启动不再自动拉起，仍可手动启动', httpError: '请求失败', refreshed: '状态已刷新', startedAt: '本次启动',
@@ -35,6 +45,16 @@ window.__ModuleLoader__.load({
       phase_stopping: 'Stopping', phase_error: 'Start failed', phase_installing: 'Installing / updating', waitingLogin: 'Stack is up; QQ is waiting for login',
       services: 'Services', servicesHint: 'Synced live from DeepSuki WebUI; deleted endpoints disappear here automatically', qsign: 'QSign signer',
       qqnt: 'QQNT core', webui: 'WebUI console', normal: 'Healthy', notRunning: 'Stopped', online: 'QQ logged in', loginPending: 'Waiting for login / QR',
+      loginTitle: 'QQ QR login', loginOpen: 'Open WebUI console', loginOpenHint: 'Open DeepSuki WebUI in a new tab and sign in automatically',
+      loginHint: 'Scan the QR code below with mobile QQ, then confirm the login on your phone', loginWaitingConfirm: 'Code scanned; confirm the login on mobile QQ',
+      loginConfirmed: 'Confirmed; finishing login…', loginAuthenticated: 'Authenticated; syncing login state…', loginReady: 'QQ is logged in and the session is online',
+      loginIdle: 'Requesting a login QR code…', loginExpired: 'The QR code expired; refresh to get a new one',
+      loginFailed: 'Could not get a login QR code; check the signer and try again', loginCancelled: 'QR login was cancelled; request a new code',
+      loginUnknown: 'Login state is temporarily unavailable; retrying automatically', loginStopped: 'Start the stack and the login QR code will appear here when needed',
+      loginStarting: 'DeepSuki is starting; the login QR code will appear here when ready', loginUnavailable: 'A core service is unhealthy; the login QR code will return after recovery',
+      loginRequesting: 'Requesting QR code…', loginRetry: 'Refresh QR code', loginRefresh: 'Get a new QR code', loginScanning: 'Waiting for mobile QQ to scan',
+      qrAlt: 'QQ login QR code', qrHint: 'The QR code is shown locally only; refresh it here if it expires',
+      colService: 'Service', colStatus: 'Status', colDetail: 'Details',
       notListening: 'Not listening', configured: 'Configured', disabled: 'Disabled', noEndpoints: 'No enabled OneBot endpoints (add one in DeepSuki WebUI and it will appear here)',
       lastCheck: 'Last check', logs: 'Recent events', noLogs: 'No events yet', autoOn: 'On: the full stack will start with DSH',
       autoOff: 'Off: manual starts still work', httpError: 'Request failed', refreshed: 'Status refreshed', startedAt: 'Started',
@@ -56,6 +76,7 @@ window.__ModuleLoader__.load({
       borderStrong: 'var(--dsw-alias-border-l3)', bg: 'var(--dsw-alias-bg-layer-1)', bg2: 'var(--dsw-alias-bg-layer-2)',
       brand: 'var(--dsw-alias-brand-primary)', onBrand: 'var(--dsw-alias-label-primary-foreground, #fff)',
     };
+    const STATUS_COLUMNS = 'minmax(0, 1.35fr) minmax(120px, 0.95fr) minmax(90px, 220px)';
     const S = {
       root: { maxWidth: 1040, margin: '0 auto', padding: '24px 28px 44px', color: C.text, fontSize: 14, lineHeight: 1.55, boxSizing: 'border-box' },
       header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' },
@@ -82,11 +103,19 @@ window.__ModuleLoader__.load({
       sectionTitle: { fontSize: 13, fontWeight: 650, color: C.sub },
       sectionHint: { fontSize: 12, color: C.muted, marginBottom: 4 },
       timestamp: { fontSize: 12, color: C.muted },
-      row: { display: 'grid', gridTemplateColumns: 'minmax(170px, 1.5fr) minmax(130px, 1fr) auto', alignItems: 'center', columnGap: 12, padding: '10px 0', borderTop: `1px solid ${C.border}` },
+      rowHead: { display: 'grid', gridTemplateColumns: STATUS_COLUMNS, alignItems: 'center', columnGap: 16, padding: '9px 0 7px', borderTop: `1px solid ${C.border}`, fontSize: 11.5, fontWeight: 600, color: C.muted },
+      row: { display: 'grid', gridTemplateColumns: STATUS_COLUMNS, alignItems: 'center', columnGap: 16, padding: '11px 0', borderTop: `1px solid ${C.border}` },
       rowName: { fontWeight: 550, minWidth: 0, overflowWrap: 'anywhere' },
       rowPort: { marginLeft: 7, fontSize: 11.5, color: C.muted, fontVariantNumeric: 'tabular-nums' },
-      rowState: { display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: C.sub, minWidth: 0 },
-      rowMeta: { fontSize: 11.5, color: C.muted, textAlign: 'right', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', maxWidth: 280 },
+      rowState: { display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, lineHeight: 1.45, color: C.sub, minWidth: 0, overflowWrap: 'anywhere' },
+      rowMeta: { fontSize: 11.5, lineHeight: 1.45, color: C.muted, textAlign: 'left', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', minWidth: 0 },
+      loginBody: { display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', marginTop: 10 },
+      loginCopy: { flex: '1 1 260px', minWidth: 0 },
+      loginText: { margin: 0, fontSize: 13.5, color: C.sub },
+      loginNote: { marginTop: 6, fontSize: 11.5, color: C.muted },
+      loginActions: { marginTop: 11 },
+      qrBox: { flex: '0 0 auto', width: 190, height: 190, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 7, boxSizing: 'border-box', borderRadius: 10, background: '#fff', border: `1px solid ${C.border}` },
+      qrImg: { display: 'block', width: 174, height: 174, imageRendering: 'pixelated' },
       details: { marginTop: 16, fontSize: 12.5, color: C.sub },
       summary: { cursor: 'pointer', fontWeight: 550, userSelect: 'none' },
       logBox: { marginTop: 8, padding: 10, borderRadius: 8, background: C.bg2, border: `1px solid ${C.border}`, color: C.sub,
@@ -171,7 +200,7 @@ window.__ModuleLoader__.load({
       const qqOnline = sv.qqnt?.online;
       const tone = toneOf(phase, qqOnline);
       const phaseLabel = phase === 'running' && qqOnline === false ? `${t('phase_running')} · ${t('waitingLogin')}` : t(`phase_${phase}`);
-      const busyText = busy === 'restart' ? 'restarting' : busy === 'stop' ? 'stopping' : busy === 'start' ? 'starting' : busy === 'checkUpdate' ? 'checking' : busy === 'applyUpdate' ? 'updating' : null;
+      const busyText = busy === 'restart' ? 'restarting' : busy === 'stop' ? 'stopping' : busy === 'start' ? 'starting' : busy === 'checkUpdate' ? 'checking' : busy === 'applyUpdate' ? 'updating' : busy === 'retryLogin' ? 'loginRequesting' : null;
       const install = s?.install && s.install.step !== 'update' ? s.install : null;
       const updateInstall = s?.install?.step === 'update' ? s.install : null;
       const wd = s?.watchdog;
@@ -184,13 +213,38 @@ window.__ModuleLoader__.load({
       const reasonRecovered = Boolean(reasonText) && !activeError && (phase === 'running' || ['healthy', 'recovering'].includes(wdState));
       const reasonTitle = activeError ? t('abnormalReason') : `${t('recentAbnormal')}${reasonRecovered ? ` · ${t('recovered')}` : ''}`;
       const failureClock = wd?.lastFailure?.detectedAt ? clock(wd.lastFailure.detectedAt) : '';
+      const login = s?.login || {};
+      const loginState = login.state || 'unknown';
+      const managementUp = Boolean(s?.ports?.management);
+      const webuiReady = Boolean(sv.webui?.running);
+      const canLogin = phase === 'running' && managementUp && qqOnline !== true;
+      const showQr = canLogin && loginState === 'waiting_for_scan';
+      const canRetryLogin = canLogin && ['idle', 'waiting_for_scan', 'expired', 'cancelled', 'failed'].includes(loginState);
+      let loginTone = 'muted';
+      if (qqOnline === true) loginTone = 'ok';
+      else if (showQr || ['waiting_for_confirmation', 'confirmed', 'authenticated'].includes(loginState)) loginTone = 'warn';
+      else if (canLogin && ['failed', 'expired'].includes(loginState)) loginTone = 'bad';
+      let loginKey = 'loginUnknown';
+      if (qqOnline === true) loginKey = 'loginReady';
+      else if (['starting', 'installing'].includes(phase)) loginKey = 'loginStarting';
+      else if (phase === 'degraded' || phase === 'error' || (phase === 'running' && !managementUp)) loginKey = 'loginUnavailable';
+      else if (phase !== 'running') loginKey = 'loginStopped';
+      else if (loginState === 'waiting_for_scan') loginKey = 'loginHint';
+      else if (loginState === 'waiting_for_confirmation') loginKey = 'loginWaitingConfirm';
+      else if (loginState === 'confirmed') loginKey = 'loginConfirmed';
+      else if (loginState === 'authenticated') loginKey = 'loginAuthenticated';
+      else if (loginState === 'idle') loginKey = 'loginIdle';
+      else if (loginState === 'expired') loginKey = 'loginExpired';
+      else if (loginState === 'failed') loginKey = 'loginFailed';
+      else if (loginState === 'cancelled') loginKey = 'loginCancelled';
 
       const rows = [];
       if (s) {
         const add = (key, label, port, toneValue, stateText, meta) => rows.push({ key, label, port, toneValue, stateText, meta });
         add('qsign', t('qsign'), s.ports.qsign, sv.qsign?.running ? 'ok' : 'muted', sv.qsign?.running ? t('normal') : t('notRunning'), sv.qsign?.pid ? `PID ${sv.qsign.pid}` : sv.qsign?.running ? t('managedByWebui') : '');
-        add('qqnt', t('qqnt'), s.ports.management, sv.qqnt?.running ? 'ok' : 'muted', sv.qqnt?.running ? t('normal') : t('notRunning'),
-          sv.qqnt?.running ? (qqOnline === true ? t('online') : qqOnline === false ? t('loginPending') : '') : '');
+        add('qqnt', t('qqnt'), s.ports.management, sv.qqnt?.running ? (qqOnline === true ? 'ok' : 'warn') : 'muted',
+          sv.qqnt?.running ? (qqOnline === true ? t('normal') : t('loginPending')) : t('notRunning'),
+          sv.qqnt?.running && qqOnline === true ? t('online') : '');
         add('webui', t('webui'), s.ports.webui, sv.webui?.running ? 'ok' : 'muted', sv.webui?.running ? t('normal') : t('notRunning'), '');
         for (const ep of s.endpoints || []) {
           let epTone = 'muted'; let epState = t('configured');
@@ -221,7 +275,10 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', disabled: working || !s || phase === 'running', style: S.btn('primary', working || !s || phase === 'running'), onClick: () => act('start') }, t('start')),
             h('button', { type: 'button', disabled: working || !s, style: S.btn('secondary', working || !s), onClick: () => act('restart') }, t('restart')),
             h('button', { type: 'button', disabled: working || !s || (!anyUp && phase === 'stopped'), style: S.btn('stop', working || !s || (!anyUp && phase === 'stopped')), onClick: () => act('stop') }, t('stop')),
-            h('button', { type: 'button', disabled: Boolean(busy) || phase === 'stopping', style: S.btn('secondary', Boolean(busy) || phase === 'stopping'), onClick: () => act('refresh') }, t('refresh'))),
+            h('button', { type: 'button', disabled: Boolean(busy) || phase === 'stopping', style: S.btn('secondary', Boolean(busy) || phase === 'stopping'), onClick: () => act('refresh') }, t('refresh')),
+            h('a', { href: webuiReady ? `${API}/open-webui` : undefined, target: '_blank', rel: 'noopener noreferrer',
+              title: webuiReady ? t('loginOpenHint') : t('loginUnavailable'), 'aria-disabled': webuiReady ? undefined : 'true',
+              style: { ...S.btn('primary', !webuiReady), textDecoration: 'none', display: 'inline-flex', alignItems: 'center', pointerEvents: webuiReady ? 'auto' : 'none' } }, t('loginOpen'))),
           busyText ? h('div', { style: S.note('info') }, t(busyText)) : null,
           error ? h('div', { style: S.note('bad') }, error) : null,
           wd ? h('div', { style: S.watchdogRow },
@@ -237,12 +294,29 @@ window.__ModuleLoader__.load({
             h('div', { style: { marginTop: 3 } }, t('installingHint')),
             typeof install.percent === 'number' ? h('div', { style: S.barOuter }, h('div', { style: S.barInner(Math.max(0, Math.min(100, install.percent))) })) : null) : null),
         h('div', { style: S.card },
+          h('div', { style: S.sectionHead },
+            h('span', { style: { ...S.sectionTitle, display: 'inline-flex', alignItems: 'center', gap: 8 } }, h('span', { style: S.dot(loginTone) }), t('loginTitle'))),
+          h('div', { style: S.loginBody },
+            h('div', { style: S.loginCopy },
+              h('div', { style: { ...S.loginText, color: loginTone === 'bad' ? C.bad : C.sub } }, t(loginKey)),
+              showQr ? h('div', { style: S.loginNote }, t('qrHint')) : null,
+              canRetryLogin ? h('div', { style: S.loginActions },
+                h('button', { type: 'button', disabled: Boolean(busy), style: S.btn('secondary', Boolean(busy)), onClick: () => act('retryLogin') },
+                  busy === 'retryLogin' ? t('loginRequesting') : loginState === 'idle' ? t('loginRefresh') : t('loginRetry'))) : null),
+            showQr ? h('div', { style: S.qrBox },
+              h('img', { src: `${API}/qr?ts=${encodeURIComponent(s?.lastCheck || String(Date.now()))}`, alt: t('qrAlt'), width: 174, height: 174, draggable: false, style: S.qrImg,
+                onLoad: (event) => { event.currentTarget.style.visibility = 'visible'; },
+                onError: (event) => { event.currentTarget.style.visibility = 'hidden'; } })) : null)),
+        h('div', { style: S.card },
           h('div', { style: S.sectionHead }, h('span', { style: S.sectionTitle }, t('services')), h('span', { style: S.timestamp }, `${t('lastCheck')} ${timeText}`)),
           h('div', { style: S.sectionHint }, t('servicesHint')),
-          s ? (rows.length ? rows.map((row) => h('div', { key: row.key, style: S.row },
-            h('div', { style: S.rowName }, row.label, h('span', { style: S.rowPort }, row.port)),
-            h('div', { style: S.rowState }, h('span', { style: S.dot(row.toneValue) }), h('span', null, row.stateText)),
-            h('div', { style: S.rowMeta }, row.meta))) : h('div', { style: S.note('info') }, t('noEndpoints'))) : h('div', { style: S.note('info') }, '…')),
+          s ? (rows.length ? [
+            h('div', { key: '__head', style: S.rowHead }, h('span', null, t('colService')), h('span', null, t('colStatus')), h('span', null, t('colDetail'))),
+            ...rows.map((row) => h('div', { key: row.key, style: S.row },
+              h('div', { style: S.rowName }, row.label, h('span', { style: S.rowPort }, row.port)),
+              h('div', { style: S.rowState }, h('span', { style: S.dot(row.toneValue) }), h('span', null, row.stateText)),
+              h('div', { style: S.rowMeta }, row.meta))),
+          ] : h('div', { style: S.note('info') }, t('noEndpoints'))) : h('div', { style: S.note('info') }, '…')),
         h('div', { style: S.card },
           h('div', { style: S.sectionHead }, h('span', { style: S.sectionTitle }, t('update')),
             update.checkedAt ? h('span', { style: S.timestamp }, `${t('lastCheck')} ${clock(update.checkedAt)}`) : h('span', { style: S.timestamp }, t('notChecked'))),

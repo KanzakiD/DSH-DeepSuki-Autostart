@@ -46,10 +46,14 @@ definition.factory((name) => {
 const Page = registrations.find((item) => item.meta.name === 'main').component;
 
 function render(status) {
+  return text(renderTree(status));
+}
+
+function renderTree(status) {
   hookState = [status, null, null, null];
   hookIndex = 0;
   refs = [];
-  return text(Page({ t: (key) => dicts.zh[key] || key }));
+  return Page({ t: (key) => dicts.zh[key] || key });
 }
 
 function text(node) {
@@ -57,6 +61,13 @@ function text(node) {
   if (typeof node === 'string' || typeof node === 'number') return String(node);
   if (Array.isArray(node)) return node.map(text).join(' ');
   return (node.children || []).map(text).join(' ');
+}
+
+function findAll(node, predicate, found = []) {
+  if (!node || typeof node !== 'object') return found;
+  if (predicate(node)) found.push(node);
+  if (Array.isArray(node.children)) for (const child of node.children.flat(Infinity)) findAll(child, predicate, found);
+  return found;
 }
 
 function baseStatus(overrides = {}) {
@@ -67,6 +78,7 @@ function baseStatus(overrides = {}) {
     install: null, services: { qsign: { running: true, pid: 1 }, qqnt: { running: true, online: true }, webui: { running: true } },
     endpoints: [], logs: [],
     update: { autoUpdate: false, channel: 'stable', currentVersion: '0.2.77' },
+    login: { state: 'online', reconnecting: false },
     watchdog: {
       enabled: true, state: 'healthy', retryCount: 0, maxRetries: 3,
       nextRetryAt: null, lastRestartAt: null, lastFailure: null,
@@ -105,4 +117,41 @@ test('marks a recovered failure as historical and keeps its reason visible', () 
   assert.match(output, /自愈监控 · 自愈后观察中/);
   assert.match(output, /最近异常 · 已恢复/);
   assert.match(output, /WebUI\(:6099\)/);
+});
+
+test('shows the login QR, retry action and one-click WebUI while QQ waits for scan', () => {
+  const tree = renderTree(baseStatus({
+    services: { qsign: { running: true, pid: 12345 }, qqnt: { running: true, online: false }, webui: { running: true } },
+    login: { state: 'waiting_for_scan', reconnecting: false },
+  }));
+  const output = text(tree);
+  assert.match(output, /QQ 扫码登录/);
+  assert.match(output, /用手机 QQ 扫描下方二维码/);
+  assert.match(output, /二维码只在本机显示/);
+  assert.match(output, /刷新二维码/);
+  assert.match(output, /打开 WebUI 控制台/);
+  assert.match(output, /等待登录 \/ 扫码/);
+  const images = findAll(tree, (node) => node.type === 'img');
+  assert.equal(images.length, 1);
+  assert.match(images[0].props.src, /^\/nyako-deepsuki-v2\/api\/qr\?ts=/);
+  assert.equal(images[0].props.alt, 'QQ 登录二维码');
+  const links = findAll(tree, (node) => node.type === 'a');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].props.href, '/nyako-deepsuki-v2/api/open-webui');
+  assert.equal(links[0].props.target, '_blank');
+});
+
+test('service rows share one fixed column grid and hide the QR after the phone confirms', () => {
+  const tree = renderTree(baseStatus({
+    services: { qsign: { running: true, pid: 12345 }, qqnt: { running: true, online: false }, webui: { running: true } },
+    login: { state: 'waiting_for_confirmation', reconnecting: false },
+  }));
+  const output = text(tree);
+  assert.match(output, /已扫码，请在手机 QQ 上确认登录/);
+  assert.equal(findAll(tree, (node) => node.type === 'img').length, 0);
+  assert.equal(findAll(tree, (node) => node.type === 'button' && text(node) === '刷新二维码').length, 0);
+  const rows = findAll(tree, (node) => node.props?.style?.columnGap === 16 && typeof node.props.style.gridTemplateColumns === 'string');
+  assert.equal(rows.length, 4);
+  assert.equal(new Set(rows.map((node) => node.props.style.gridTemplateColumns)).size, 1);
+  assert.ok(rows.every((node) => node.props.style.textAlign === undefined || node.props.style.textAlign === 'left'));
 });

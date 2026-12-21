@@ -10,10 +10,11 @@ export function apply(ctx, config) {
   const stack = new DeepSukiStack(config || {}, {
     log: (...args) => { try { ctx.log?.(...args); } catch (_) {} },
   });
+  const apiHandler = createApiHandler(stack);
   const unregister = ctx.webServer.register({
     kind: 'prefix',
     path: ROUTE_PREFIX,
-    handler: createApiHandler(stack),
+    handler: apiHandler,
   });
   stack.startWatch();
   let disposed = false;
@@ -21,6 +22,7 @@ export function apply(ctx, config) {
     if (disposed) return;
     disposed = true;
     try { unregister?.(); } catch (_) {}
+    try { apiHandler.dispose?.(); } catch (_) {}
     Promise.resolve(stack.dispose()).catch(() => {});
   };
   // ctx.effect is Cordis's lifecycle hook: unload and HMR both call this
