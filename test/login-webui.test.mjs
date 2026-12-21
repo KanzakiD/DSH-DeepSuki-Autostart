@@ -166,7 +166,9 @@ test('HTTP API serves the QR PNG, retry action, and a one-time WebUI auto-login 
     body = await res.json();
     assert.equal(res.status, 200);
     assert.equal(body.ok, true);
-    assert.match(body.url, /^http:\/\/127\.0\.0\.1:\d+\/launch\/[a-f0-9]{48}$/);
+    assert.match(body.url, /^http:\/\/127\.0\.0\.1:\d+\/nyako-deepsuki-v2\/api\/open-webui\?t=\d+$/);
+    assert.equal(new URL(body.url).port, new URL(api).port);
+    assert.doesNotMatch(body.url, /\/launch\//);
     res = await fetch(body.url, { redirect: 'manual' });
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') || '', /^text\/html;/);
@@ -174,22 +176,16 @@ test('HTTP API serves the QR PNG, retry action, and a one-time WebUI auto-login 
     assert.match(res.headers.get('set-cookie') || '', /SameSite=Strict/i);
     const launched = await res.text();
     assert.match(launched, new RegExp(`location\\.replace\\("http://127\\.0\\.0\\.1:${f.webuiPort}/"\\)`));
+    assert.match(launched, new RegExp(`content="0;url=http://127\\.0\\.0\\.1:${f.webuiPort}/"`));
     assert.doesNotMatch(launched, /webui-test-password|csrf-test/);
 
     res = await fetch(body.url, { redirect: 'manual' });
-    assert.equal(res.status, 404);
-    assert.equal(res.headers.get('set-cookie'), null);
-
-    res = await fetch(`${api}/open-webui`, { redirect: 'manual' });
     assert.equal(res.status, 200);
-    assert.match(res.headers.get('content-type') || '', /^text\/html;/);
-    assert.equal(res.headers.get('set-cookie'), null);
-    const launcher = await res.text();
-    const entryUrl = /location\.replace\("([^"]+)"\)/.exec(launcher)?.[1] || '';
-    assert.match(entryUrl, /^http:\/\/127\.0\.0\.1:\d+\/launch\/[a-f0-9]{48}$/);
-    assert.match(launcher, new RegExp(`href="${entryUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+    assert.match(res.headers.get('set-cookie') || '', /^ds_session=test-session-token;/);
 
-    res = await fetch(entryUrl, { redirect: 'manual' });
+    // The direct route is reusable and always issues a fresh session plus the
+    // navigation page on the already reachable DSH port.
+    res = await fetch(`${api}/open-webui`, { redirect: 'manual' });
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') || '', /^text\/html;/);
     assert.match(res.headers.get('set-cookie') || '', /^ds_session=test-session-token;/);
@@ -197,9 +193,5 @@ test('HTTP API serves the QR PNG, retry action, and a one-time WebUI auto-login 
     const html = await res.text();
     assert.match(html, new RegExp(`location\\.replace\\("http://127\\.0\\.0\\.1:${f.webuiPort}/"\\)`));
     assert.doesNotMatch(html, /webui-test-password|csrf-test/);
-
-    res = await fetch(entryUrl, { redirect: 'manual' });
-    assert.equal(res.status, 404);
-    assert.equal(res.headers.get('set-cookie'), null);
   } finally { await f.cleanup(); }
 });
