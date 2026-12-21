@@ -1,11 +1,11 @@
-# DeepSuki 启动器
+# DSH-DeepSuki-启动器
 
 [![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.4-0ea5e9?style=flat-square)](https://github.com/KanzakiD/dsh-deepsuki-autostart)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=flat-square&logo=windows11&logoColor=white)](#环境要求)
 [![DeepSuki](https://img.shields.io/badge/DeepSuki-v0.2.77-22c55e?style=flat-square)](#环境要求)
 [![License](https://img.shields.io/github/license/KanzakiD/dsh-deepsuki-autostart?style=flat-square&color=0ea5e9)](./LICENSE)
 
-DeepSuki 启动器是面向 DeepSeek Harness（DSH）的本地插件，用于统一管理 DeepSuki 的运行生命周期。插件将 QSign、QQNT、WebUI、OneBot 和反向 WebSocket 端点作为一套服务管理，提供自动启动、状态监控、首次安装和版本更新等功能。
+DSH-DeepSuki-启动器是面向 DeepSeek Harness（DSH）的本地插件，用于统一管理 DeepSuki 的运行生命周期。插件将 QSign、QQNT、WebUI、OneBot 和反向 WebSocket 端点作为一套服务管理，提供自动启动、状态监控、首次安装和版本更新等功能。
 
 本项目为第三方社区插件，并非 DeepSuki 官方项目。
 

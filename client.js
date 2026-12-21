@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'deepsuki';
 
     const ZH = {
-      section: 'DeepSuki', title: 'DeepSuki 启动器', subtitle: '整套管理 QSign、QQNT、WebUI 和 OneBot 服务；首次启动可自动下载官方包',
+      section: 'DeepSuki 启动器', title: 'DeepSuki 启动器', subtitle: '整套管理 QSign、QQNT、WebUI 和 OneBot 服务；首次启动可自动下载官方包',
       autoStart: '随 DSH 启动自动拉起整套', start: '整套启动', restart: '全部重启', stop: '全部停止', refresh: '刷新',
       phase_stopped: '已停止', phase_starting: '启动中', phase_running: '运行中', phase_degraded: '部分运行 / 异常',
       phase_stopping: '停止中', phase_error: '启动失败', phase_installing: '安装 / 更新中', waitingLogin: '整套已就绪，QQ 等待登录',
@@ -26,7 +26,7 @@ window.__ModuleLoader__.load({
       step_package: '官方包', step_qsign: 'QSign', step_update: '更新', managedByWebui: '由官方 WebUI 托管',
     };
     const EN = {
-      section: 'DeepSuki', title: 'DeepSuki Launcher', subtitle: 'Manage QSign, QQNT, WebUI and OneBot services as one stack; first run can install the official package',
+      section: 'DeepSuki Launcher', title: 'DeepSuki Launcher', subtitle: 'Manage QSign, QQNT, WebUI and OneBot services as one stack; first run can install the official package',
       autoStart: 'Start the full stack with DSH', start: 'Start stack', restart: 'Restart all', stop: 'Stop all', refresh: 'Refresh',
       phase_stopped: 'Stopped', phase_starting: 'Starting', phase_running: 'Running', phase_degraded: 'Partial / degraded',
       phase_stopping: 'Stopping', phase_error: 'Start failed', phase_installing: 'Installing / updating', waitingLogin: 'Stack is up; QQ is waiting for login',
