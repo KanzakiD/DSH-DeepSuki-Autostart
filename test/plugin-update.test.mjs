@@ -37,14 +37,14 @@ test('plugin update check reports a newer commit on GitHub main', async () => {
     assert.equal(info.latestCommit, REMOTE);
     assert.equal(info.latestShort, '1234567');
     assert.equal(info.latestMessage, 'feat: 插件更新检查');
-    assert.equal(info.latestUrl, `https://github.com/KanzakiD/dsh-deepsuki-autostart/commit/${REMOTE}`);
+    assert.equal(info.latestUrl, `https://github.com/KanzakiD/DSH-DeepSuki-Autostart/commit/${REMOTE}`);
     assert.equal(info.available, true);
     assert.equal(info.comparable, true);
     assert.equal(info.error, null);
     assert.ok(info.checkedAt);
     assert.equal(info.checking, false);
     assert.equal(f.calls.length, 1);
-    assert.equal(f.calls[0].url, 'https://api.github.com/repos/KanzakiD/dsh-deepsuki-autostart/commits/main');
+    assert.equal(f.calls[0].url, 'https://api.github.com/repos/KanzakiD/DSH-DeepSuki-Autostart/commits/main');
     assert.equal(f.calls[0].options.headers.Accept, 'application/vnd.github+json');
   } finally { f.cleanup(); }
 });

@@ -1,18 +1,18 @@
 {
   "name": "@local/dsh-deepsuki-autostart",
-  "version": "2.1.7",
+  "version": "2.1.8",
   "description": "DSH-DeepSuki-启动器：DeepSeek Harness 的 DeepSuki 启动与管理插件，支持整套启停、状态监控、异常自愈、自动安装与版本更新。",
   "private": true,
   "type": "module",
   "license": "MIT",
   "author": "KanzakiD",
-  "homepage": "https://github.com/KanzakiD/dsh-deepsuki-autostart#readme",
+  "homepage": "https://github.com/KanzakiD/DSH-DeepSuki-Autostart#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KanzakiD/dsh-deepsuki-autostart.git"
+    "url": "git+https://github.com/KanzakiD/DSH-DeepSuki-Autostart.git"
   },
   "bugs": {
-    "url": "https://github.com/KanzakiD/dsh-deepsuki-autostart/issues"
+    "url": "https://github.com/KanzakiD/DSH-DeepSuki-Autostart/issues"
   },
   "keywords": [
     "deepseek-harness",

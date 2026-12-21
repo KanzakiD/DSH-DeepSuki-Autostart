@@ -176,20 +176,20 @@ test('shows plugin self-update status against the GitHub repository main branch'
     pluginUpdate: {
       checking: false, currentVersion: '2.0.0', currentCommit: 'a682fc79434cce99f063b9af718c83064a8b0118', currentShort: 'a682fc7',
       latestCommit: '1234567890abcdef1234567890abcdef12345678', latestShort: '1234567', latestMessage: 'feat: 插件更新检查',
-      latestDate: '2026-12-21T12:00:00Z', latestUrl: 'https://github.com/KanzakiD/dsh-deepsuki-autostart/commit/1234567890abcdef1234567890abcdef12345678',
+      latestDate: '2026-12-21T12:00:00Z', latestUrl: 'https://github.com/KanzakiD/DSH-DeepSuki-Autostart/commit/1234567890abcdef1234567890abcdef12345678',
       available: true, comparable: true, checkedAt: now, error: null,
-      repo: 'KanzakiD/dsh-deepsuki-autostart', repoUrl: 'https://github.com/KanzakiD/dsh-deepsuki-autostart',
+      repo: 'KanzakiD/DSH-DeepSuki-Autostart', repoUrl: 'https://github.com/KanzakiD/DSH-DeepSuki-Autostart',
     },
   }));
   const output = text(tree);
   assert.match(output, /插件自身更新/);
-  assert.match(output, /KanzakiD\/dsh-deepsuki-autostart/);
+  assert.match(output, /KanzakiD\/DSH-DeepSuki-Autostart/);
   assert.match(output, /v2\.0\.0 · a682fc7/);
   assert.match(output, /1234567/);
   assert.match(output, /有新提交/);
   assert.match(output, /feat: 插件更新检查/);
   const buttons = findAll(tree, (node) => node.type === 'button' && text(node) === '检查插件更新');
   assert.equal(buttons.length, 1);
-  const repoLink = findAll(tree, (node) => node.type === 'a' && node.props.href === 'https://github.com/KanzakiD/dsh-deepsuki-autostart');
+  const repoLink = findAll(tree, (node) => node.type === 'a' && node.props.href === 'https://github.com/KanzakiD/DSH-DeepSuki-Autostart');
   assert.equal(repoLink.length, 1);
 });
