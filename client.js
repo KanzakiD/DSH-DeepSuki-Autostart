@@ -24,6 +24,9 @@ window.__ModuleLoader__.load({
       autoUpdateOn: '已开启自动更新', autoUpdateOff: '已关闭自动更新，仍可手动检查', installPackage: '正在准备 DeepSuki 官方包',
       installQsign: '正在部署 QSign 与官方 QQ 运行时', installUpdate: '正在更新 DeepSuki', installingHint: '首次部署或更新可能下载较多文件，请稍候…',
       step_package: '官方包', step_qsign: 'QSign', step_update: '更新', managedByWebui: '由官方 WebUI 托管',
+      watchdog: '自愈监控', watchdogIdle: '待机', watchdogHealthy: '正常监控中', watchdogRecovering: '自愈后观察中',
+      watchdogCooldown: '等待自愈重启', watchdogRestarting: '正在自愈重启', watchdogExhausted: '重试已用尽', watchdogDisabled: '已关闭',
+      watchdogRetries: '重试', watchdogNext: '下次自愈', watchdogLast: '最近自愈', abnormalReason: '异常原因', recentAbnormal: '最近异常', recovered: '已恢复',
     };
     const EN = {
       section: 'DeepSuki Launcher', title: 'DeepSuki Launcher', subtitle: 'Manage QSign, QQNT, WebUI and OneBot services as one stack; first run can install the official package',
@@ -41,6 +44,9 @@ window.__ModuleLoader__.load({
       autoUpdateOn: 'Auto update enabled', autoUpdateOff: 'Auto update disabled; manual checks still work', installPackage: 'Preparing the official DeepSuki package',
       installQsign: 'Installing QSign and the official QQ runtime', installUpdate: 'Updating DeepSuki', installingHint: 'First install or an update may download a lot of files, please wait…',
       step_package: 'Package', step_qsign: 'QSign', step_update: 'Update', managedByWebui: 'Managed by official WebUI',
+      watchdog: 'Self-heal', watchdogIdle: 'Idle', watchdogHealthy: 'Monitoring', watchdogRecovering: 'Observing after recovery',
+      watchdogCooldown: 'Waiting to restart', watchdogRestarting: 'Self-healing', watchdogExhausted: 'Retries exhausted', watchdogDisabled: 'Disabled',
+      watchdogRetries: 'Retries', watchdogNext: 'Next retry', watchdogLast: 'Last recovery', abnormalReason: 'Failure reason', recentAbnormal: 'Recent failure', recovered: 'recovered',
     };
 
     const C = {
@@ -68,8 +74,10 @@ window.__ModuleLoader__.load({
         borderRadius: 8, padding: '7px 14px', fontSize: 13, fontWeight: 550, lineHeight: 1.35, cursor: disabled ? 'default' : 'pointer',
         opacity: disabled ? 0.45 : 1, background: kind === 'primary' ? C.brand : kind === 'stop' ? 'transparent' : C.bg2,
         color: kind === 'primary' ? C.onBrand : kind === 'stop' ? C.bad : C.text }),
-      note: (tone) => ({ marginTop: 12, padding: '8px 10px', borderRadius: 8, fontSize: 12.5, color: tone === 'bad' ? C.bad : tone === 'ok' ? C.ok : C.sub,
+      note: (tone) => ({ marginTop: 12, padding: '8px 10px', borderRadius: 8, fontSize: 12.5, color: tone === 'bad' ? C.bad : tone === 'ok' ? C.ok : tone === 'warn' ? C.warn : C.sub,
         background: C.bg2, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }),
+      watchdogRow: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 12, paddingTop: 10, borderTop: `1px dashed ${C.border}`, fontSize: 12.5, color: C.sub },
+      watchdogItem: { display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
       sectionHead: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 4 },
       sectionTitle: { fontSize: 13, fontWeight: 650, color: C.sub },
       sectionHint: { fontSize: 12, color: C.muted, marginBottom: 4 },
@@ -166,6 +174,16 @@ window.__ModuleLoader__.load({
       const busyText = busy === 'restart' ? 'restarting' : busy === 'stop' ? 'stopping' : busy === 'start' ? 'starting' : busy === 'checkUpdate' ? 'checking' : busy === 'applyUpdate' ? 'updating' : null;
       const install = s?.install && s.install.step !== 'update' ? s.install : null;
       const updateInstall = s?.install?.step === 'update' ? s.install : null;
+      const wd = s?.watchdog;
+      const wdState = wd?.state || 'idle';
+      const wdKeys = { idle: 'watchdogIdle', healthy: 'watchdogHealthy', recovering: 'watchdogRecovering', cooldown: 'watchdogCooldown',
+        restarting: 'watchdogRestarting', exhausted: 'watchdogExhausted', disabled: 'watchdogDisabled' };
+      const wdTone = wdState === 'exhausted' ? 'bad' : ['cooldown', 'restarting'].includes(wdState) ? 'warn' : ['healthy', 'recovering'].includes(wdState) ? 'ok' : 'muted';
+      const activeError = Boolean(s?.lastError) && ['degraded', 'error'].includes(phase);
+      const reasonText = activeError ? s.lastError : (s?.lastError || wd?.lastFailure?.reason || '');
+      const reasonRecovered = Boolean(reasonText) && !activeError && (phase === 'running' || ['healthy', 'recovering'].includes(wdState));
+      const reasonTitle = activeError ? t('abnormalReason') : `${t('recentAbnormal')}${reasonRecovered ? ` · ${t('recovered')}` : ''}`;
+      const failureClock = wd?.lastFailure?.detectedAt ? clock(wd.lastFailure.detectedAt) : '';
 
       const rows = [];
       if (s) {
@@ -206,7 +224,13 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', disabled: Boolean(busy) || phase === 'stopping', style: S.btn('secondary', Boolean(busy) || phase === 'stopping'), onClick: () => act('refresh') }, t('refresh'))),
           busyText ? h('div', { style: S.note('info') }, t(busyText)) : null,
           error ? h('div', { style: S.note('bad') }, error) : null,
-          !error && s?.lastError ? h('div', { style: S.note('bad') }, s.lastError) : null,
+          wd ? h('div', { style: S.watchdogRow },
+            h('span', { style: S.watchdogItem }, h('span', { style: S.dot(wdTone) }), `${t('watchdog')} · ${t(wdKeys[wdState] || 'watchdogIdle')}`),
+            wd.enabled ? h('span', { style: S.watchdogItem }, `${t('watchdogRetries')} ${wd.retryCount}/${wd.maxRetries}`) : null,
+            wd.nextRetryAt ? h('span', { style: S.watchdogItem }, `${t('watchdogNext')} ${clock(wd.nextRetryAt)}`) : null,
+            wd.lastRestartAt ? h('span', { style: S.watchdogItem }, `${t('watchdogLast')} ${clock(wd.lastRestartAt)}`) : null) : null,
+          !error && reasonText ? h('div', { style: S.note(activeError ? 'bad' : reasonRecovered ? 'warn' : 'info') },
+            h('span', { style: { fontWeight: 600 } }, `${reasonTitle}${failureClock ? `（${failureClock}）` : ''}：`), reasonText) : null,
           note ? h('div', { style: S.note('ok') }, note.text) : null,
           install ? h('div', { style: S.note('info') },
             h('div', { style: { fontWeight: 600 } }, `${t(`step_${install.step}`)} · ${install.message || ''}`),

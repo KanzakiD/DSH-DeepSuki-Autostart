@@ -69,6 +69,10 @@ git clone https://github.com/KanzakiD/dsh-deepsuki-autostart.git
         autoStart: true
         autoUpdate: false
         updateChannel: stable
+        watchdogEnabled: true
+        watchdogMaxRetries: 3
+        watchdogCooldownMs: 5000
+        watchdogStableMs: 120000
 ```
 
 ## 首次启动
@@ -80,10 +84,11 @@ git clone https://github.com/KanzakiD/dsh-deepsuki-autostart.git
 
 ## 使用说明
 
-在 DSH 侧边栏中打开 **DeepSuki**：
+在 DSH 侧边栏中打开 **DeepSuki 启动器**：
 
 - 顶部为「随 DSH 启动」开关，以及整套启动、全部重启、全部停止、刷新按钮，同时显示当前运行阶段和启动时间。
 - 服务状态区域显示 QSign、QQNT、WebUI 的状态，以及从管理接口同步的 OneBot 和反向 WebSocket 端点。
+- 运行阶段下方显示自愈监控状态、重试次数、下次自愈时间和最近自愈时间；异常原因会单独标出，自愈恢复后保留为「最近异常 · 已恢复」。
 - 版本区域显示当前版本、最新版本、更新通道、自动更新开关、检查更新和更新按钮，并展示下载、校验和解压进度。
 - 最近事件区域可展开，用于查看脱敏后的运行日志。
 
@@ -109,8 +114,18 @@ git clone https://github.com/KanzakiD/dsh-deepsuki-autostart.git
 | `autoStart` | `true` | 随 DSH 启动整套服务 |
 | `autoUpdate` | `false` | 所选通道存在更高版本时自动更新 |
 | `updateChannel` | `stable` | `stable` 或 `prerelease` |
+| `watchdogEnabled` | `true` | 运行中检测到核心服务异常时自动重启整套 |
+| `watchdogMaxRetries` | `3` | 自愈重启次数上限；达到上限后停止自动重启并保留异常原因，手动操作后重新计数 |
+| `watchdogCooldownMs` | `5000` | 首次自愈前等待时间；连续失败按 5 秒、10 秒、20 秒……退避，单次最长 5 分钟 |
+| `watchdogStableMs` | `120000` | 自愈成功后连续稳定运行的时长，达到后重置重试计数 |
 
 DSH 数据目录默认为 `%USERPROFILE%\.dsh`，设置 `DSH_HOME` 后使用该环境变量指定的目录。修改配置后需重载插件或重启 DSH。
+
+## 异常自愈
+
+整套服务启动成功后，后台自检会持续检查 QSign、QQNT 管理接口和 WebUI。检测到子进程退出或核心端口无监听时，状态会先变为「部分运行 / 异常」并记录具体原因，然后按冷却时间自动重启整套。连续失败采用指数退避（默认 5 秒、10 秒、20 秒），达到 `watchdogMaxRetries` 后进入「重试已用尽」并停止自动重启。
+
+自愈成功后不会立刻清零重试次数，而是先进入稳定观察期；连续稳定运行达到 `watchdogStableMs` 后才重置计数。手动启动、全部重启、全部停止或更新会取消待执行的自愈并重新计数。界面会显示当前自愈状态、重试次数、下次自愈时间和最近异常原因。
 
 ## 自动安装与更新
 

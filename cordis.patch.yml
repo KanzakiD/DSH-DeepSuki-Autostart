@@ -12,3 +12,7 @@
         autoStart: true
         autoUpdate: false
         updateChannel: stable
+        watchdogEnabled: true
+        watchdogMaxRetries: 3
+        watchdogCooldownMs: 5000
+        watchdogStableMs: 120000
