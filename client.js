@@ -1,0 +1,261 @@
+window.__ModuleLoader__.load({
+  id: '@local/dsh-deepsuki-autostart',
+  factory: (require) => {
+    const React = require('react');
+    const h = React.createElement;
+    const { useEffect, useRef, useState } = React;
+    const NS = 'deepsukiAutostart';
+    const API = '/nyako-deepsuki-v2/api';
+    const PANEL_ID = 'deepsuki';
+
+    const ZH = {
+      section: 'DeepSuki', title: 'DeepSuki 启动器', subtitle: '整套管理 QSign、QQNT、WebUI 和 OneBot 服务；首次启动可自动下载官方包',
+      autoStart: '随 DSH 启动自动拉起整套', start: '整套启动', restart: '全部重启', stop: '全部停止', refresh: '刷新',
+      phase_stopped: '已停止', phase_starting: '启动中', phase_running: '运行中', phase_degraded: '部分运行 / 异常',
+      phase_stopping: '停止中', phase_error: '启动失败', phase_installing: '安装 / 更新中', waitingLogin: '整套已就绪，QQ 等待登录',
+      services: '服务状态', servicesHint: '实时同步 DeepSuki WebUI 里的端点，删除后这里会自动消失', qsign: 'QSign 签名服务',
+      qqnt: 'QQNT 核心', webui: 'WebUI 控制台', normal: '正常', notRunning: '未运行', online: 'QQ 已登录', loginPending: '等待登录 / 扫码',
+      notListening: '未监听', configured: '已配置', disabled: '已禁用', noEndpoints: '暂无已启用的 OneBot 端点（在 DeepSuki WebUI 添加后会自动出现在这里）',
+      lastCheck: '上次检查', logs: '最近事件', noLogs: '暂无事件', autoOn: '已开启：下次 DSH 启动时自动拉起整套',
+      autoOff: '已关闭：下次 DSH 启动不再自动拉起，仍可手动启动', httpError: '请求失败', refreshed: '状态已刷新', startedAt: '本次启动',
+      update: '版本与更新', currentVersion: '当前版本', latestVersion: '最新版本', channel: '更新通道', stable: '稳定版', prerelease: '预发布',
+      autoUpdate: '自动更新', autoUpdateHint: '每 30 分钟检查一次；发现新版本会先校验 SHA-256，再停止、备份旧版并重启', checkUpdate: '检查更新',
+      updateNow: '更新到', upToDate: '已是最新版本', checking: '检查中…', updating: '正在更新…', notChecked: '尚未检查', published: '发布于',
+      autoUpdateOn: '已开启自动更新', autoUpdateOff: '已关闭自动更新，仍可手动检查', installPackage: '正在准备 DeepSuki 官方包',
+      installQsign: '正在部署 QSign 与官方 QQ 运行时', installUpdate: '正在更新 DeepSuki', installingHint: '首次部署或更新可能下载较多文件，请稍候…',
+      step_package: '官方包', step_qsign: 'QSign', step_update: '更新', managedByWebui: '由官方 WebUI 托管',
+    };
+    const EN = {
+      section: 'DeepSuki', title: 'DeepSuki Launcher', subtitle: 'Manage QSign, QQNT, WebUI and OneBot services as one stack; first run can install the official package',
+      autoStart: 'Start the full stack with DSH', start: 'Start stack', restart: 'Restart all', stop: 'Stop all', refresh: 'Refresh',
+      phase_stopped: 'Stopped', phase_starting: 'Starting', phase_running: 'Running', phase_degraded: 'Partial / degraded',
+      phase_stopping: 'Stopping', phase_error: 'Start failed', phase_installing: 'Installing / updating', waitingLogin: 'Stack is up; QQ is waiting for login',
+      services: 'Services', servicesHint: 'Synced live from DeepSuki WebUI; deleted endpoints disappear here automatically', qsign: 'QSign signer',
+      qqnt: 'QQNT core', webui: 'WebUI console', normal: 'Healthy', notRunning: 'Stopped', online: 'QQ logged in', loginPending: 'Waiting for login / QR',
+      notListening: 'Not listening', configured: 'Configured', disabled: 'Disabled', noEndpoints: 'No enabled OneBot endpoints (add one in DeepSuki WebUI and it will appear here)',
+      lastCheck: 'Last check', logs: 'Recent events', noLogs: 'No events yet', autoOn: 'On: the full stack will start with DSH',
+      autoOff: 'Off: manual starts still work', httpError: 'Request failed', refreshed: 'Status refreshed', startedAt: 'Started',
+      update: 'Version & updates', currentVersion: 'Current', latestVersion: 'Latest', channel: 'Update channel', stable: 'Stable', prerelease: 'Pre-release',
+      autoUpdate: 'Auto update', autoUpdateHint: 'Checks every 30 minutes; verifies SHA-256, stops, backs up and restarts when a newer version is found', checkUpdate: 'Check for updates',
+      updateNow: 'Update to', upToDate: 'Up to date', checking: 'Checking…', updating: 'Updating…', notChecked: 'Not checked yet', published: 'Published',
+      autoUpdateOn: 'Auto update enabled', autoUpdateOff: 'Auto update disabled; manual checks still work', installPackage: 'Preparing the official DeepSuki package',
+      installQsign: 'Installing QSign and the official QQ runtime', installUpdate: 'Updating DeepSuki', installingHint: 'First install or an update may download a lot of files, please wait…',
+      step_package: 'Package', step_qsign: 'QSign', step_update: 'Update', managedByWebui: 'Managed by official WebUI',
+    };
+
+    const C = {
+      ok: 'var(--dsw-alias-state-success-primary, #22c55e)', warn: 'var(--dsw-alias-state-warn-primary, #f59e0b)',
+      bad: 'var(--dsw-alias-state-error-primary, #ef4444)', muted: 'var(--dsw-alias-label-tertiary)',
+      text: 'var(--dsw-alias-label-primary)', sub: 'var(--dsw-alias-label-secondary)', border: 'var(--dsw-alias-border-l2)',
+      borderStrong: 'var(--dsw-alias-border-l3)', bg: 'var(--dsw-alias-bg-layer-1)', bg2: 'var(--dsw-alias-bg-layer-2)',
+      brand: 'var(--dsw-alias-brand-primary)', onBrand: 'var(--dsw-alias-label-primary-foreground, #fff)',
+    };
+    const S = {
+      root: { maxWidth: 1040, margin: '0 auto', padding: '24px 28px 44px', color: C.text, fontSize: 14, lineHeight: 1.55, boxSizing: 'border-box' },
+      header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' },
+      title: { margin: 0, fontSize: 21, fontWeight: 650, letterSpacing: '-0.01em' },
+      subtitle: { margin: '4px 0 0', color: C.sub, fontSize: 13 },
+      auto: { display: 'inline-flex', alignItems: 'center', gap: 8, color: C.sub, fontSize: 13, cursor: 'pointer', userSelect: 'none' },
+      card: { marginTop: 16, padding: 16, border: `1px solid ${C.border}`, borderRadius: 12, background: C.bg },
+      summaryTop: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+      chip: (tone) => ({ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '3px 10px', borderRadius: 999, fontSize: 13, fontWeight: 600,
+        color: tone === 'muted' ? C.sub : tone === 'ok' ? C.ok : tone === 'warn' ? C.warn : C.bad,
+        background: C.bg2, border: `1px solid ${C.border}` }),
+      dot: (tone) => ({ width: 8, height: 8, borderRadius: '50%', display: 'inline-block', flex: '0 0 auto',
+        background: tone === 'ok' ? C.ok : tone === 'warn' ? C.warn : tone === 'bad' ? C.bad : C.muted }),
+      actions: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 },
+      btn: (kind, disabled) => ({ appearance: 'none', border: kind === 'stop' ? `1px solid ${C.bad}` : kind === 'primary' ? '1px solid transparent' : `1px solid ${C.borderStrong}`,
+        borderRadius: 8, padding: '7px 14px', fontSize: 13, fontWeight: 550, lineHeight: 1.35, cursor: disabled ? 'default' : 'pointer',
+        opacity: disabled ? 0.45 : 1, background: kind === 'primary' ? C.brand : kind === 'stop' ? 'transparent' : C.bg2,
+        color: kind === 'primary' ? C.onBrand : kind === 'stop' ? C.bad : C.text }),
+      note: (tone) => ({ marginTop: 12, padding: '8px 10px', borderRadius: 8, fontSize: 12.5, color: tone === 'bad' ? C.bad : tone === 'ok' ? C.ok : C.sub,
+        background: C.bg2, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }),
+      sectionHead: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 4 },
+      sectionTitle: { fontSize: 13, fontWeight: 650, color: C.sub },
+      sectionHint: { fontSize: 12, color: C.muted, marginBottom: 4 },
+      timestamp: { fontSize: 12, color: C.muted },
+      row: { display: 'grid', gridTemplateColumns: 'minmax(170px, 1.5fr) minmax(130px, 1fr) auto', alignItems: 'center', columnGap: 12, padding: '10px 0', borderTop: `1px solid ${C.border}` },
+      rowName: { fontWeight: 550, minWidth: 0, overflowWrap: 'anywhere' },
+      rowPort: { marginLeft: 7, fontSize: 11.5, color: C.muted, fontVariantNumeric: 'tabular-nums' },
+      rowState: { display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: C.sub, minWidth: 0 },
+      rowMeta: { fontSize: 11.5, color: C.muted, textAlign: 'right', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', maxWidth: 280 },
+      details: { marginTop: 16, fontSize: 12.5, color: C.sub },
+      summary: { cursor: 'pointer', fontWeight: 550, userSelect: 'none' },
+      logBox: { marginTop: 8, padding: 10, borderRadius: 8, background: C.bg2, border: `1px solid ${C.border}`, color: C.sub,
+        fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 11.5, lineHeight: 1.55, maxHeight: 190, overflow: 'auto' },
+      logLine: { whiteSpace: 'pre-wrap', wordBreak: 'break-word' },
+      grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10, marginTop: 12 },
+      metric: { padding: '9px 11px', borderRadius: 8, background: C.bg2, border: `1px solid ${C.border}`, minWidth: 0 },
+      metricLabel: { fontSize: 11.5, color: C.muted },
+      metricValue: { fontSize: 15, fontWeight: 650, marginTop: 2, fontVariantNumeric: 'tabular-nums' },
+      toggleRow: { display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 },
+      seg: (active, disabled) => ({ appearance: 'none', border: `1px solid ${active ? C.brand : C.borderStrong}`, borderRadius: 7, padding: '5px 11px', fontSize: 12.5,
+        fontWeight: active ? 650 : 500, background: active ? C.bg2 : 'transparent', color: active ? C.text : C.sub, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1 }),
+      barOuter: { height: 6, borderRadius: 999, background: C.bg2, overflow: 'hidden', marginTop: 8, border: `1px solid ${C.border}` },
+      barInner: (percent) => ({ width: `${percent}%`, height: '100%', background: C.brand, transition: 'width 180ms linear' }),
+    };
+
+    function toneOf(phase, online) {
+      if (phase === 'running') return online === false ? 'warn' : 'ok';
+      if (phase === 'degraded' || phase === 'error') return 'bad';
+      if (phase === 'starting' || phase === 'stopping' || phase === 'installing') return 'warn';
+      return 'muted';
+    }
+    function errorText(error, t) {
+      const raw = String(error?.message || error || '');
+      return raw.startsWith('HTTP ') ? `${t('httpError')}（${raw.slice(5)}）` : raw;
+    }
+    const ver = (value) => value ? `v${value}` : '—';
+    const clock = (value) => value ? new Date(value).toLocaleTimeString([], { hour12: false }) : '—';
+
+    function DeepSukiIcon({ size }) {
+      const s = size || 16;
+      return h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('rect', { x: 3, y: 4, width: 18, height: 6, rx: 2 }), h('rect', { x: 3, y: 14, width: 18, height: 6, rx: 2 }), h('path', { d: 'M7 7h.01M7 17h.01' }));
+    }
+
+    function DeepSukiPage({ t }) {
+      const [status, setStatus] = useState(null);
+      const [error, setError] = useState(null);
+      const [note, setNote] = useState(null);
+      const [busy, setBusy] = useState(null);
+      const alive = useRef(true);
+
+      async function readResponse(response) {
+        let body = null;
+        try { body = await response.json(); } catch (_) {}
+        if (!response.ok || !body?.ok) throw new Error(body?.error || `HTTP ${response.status}`);
+        return body;
+      }
+      async function load(silent) {
+        try {
+          const body = await readResponse(await fetch(`${API}/status`, { credentials: 'same-origin', cache: 'no-store' }));
+          if (alive.current) { setStatus(body.status); setError(null); }
+        } catch (err) { if (alive.current && !silent) setError(errorText(err, t)); }
+      }
+      useEffect(() => {
+        alive.current = true; load(false);
+        const timer = setInterval(() => load(true), 2000);
+        return () => { alive.current = false; clearInterval(timer); };
+      }, []);
+      async function act(action, extra = {}) {
+        if (busy) return;
+        setBusy(action); setError(null); setNote(null);
+        try {
+          const response = await fetch(`${API}/action`, { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extra }) });
+          const body = await readResponse(response);
+          if (alive.current) { if (body.status) setStatus(body.status); setNote({ tone: 'ok', text: body.message || t('refreshed') }); }
+        } catch (err) {
+          if (alive.current) setError(errorText(err, t));
+          load(true);
+        } finally { if (alive.current) setBusy(null); }
+      }
+
+      const s = status;
+      const phase = s?.phase || 'stopped';
+      const sv = s?.services || {};
+      const update = s?.update || {};
+      const installing = Boolean(s?.install) || Boolean(update.applying) || phase === 'installing' || phase === 'starting';
+      const working = Boolean(busy) || installing || phase === 'stopping';
+      const anyUp = Object.values(sv).some((item) => item.running);
+      const qqOnline = sv.qqnt?.online;
+      const tone = toneOf(phase, qqOnline);
+      const phaseLabel = phase === 'running' && qqOnline === false ? `${t('phase_running')} · ${t('waitingLogin')}` : t(`phase_${phase}`);
+      const busyText = busy === 'restart' ? 'restarting' : busy === 'stop' ? 'stopping' : busy === 'start' ? 'starting' : busy === 'checkUpdate' ? 'checking' : busy === 'applyUpdate' ? 'updating' : null;
+      const install = s?.install && s.install.step !== 'update' ? s.install : null;
+      const updateInstall = s?.install?.step === 'update' ? s.install : null;
+
+      const rows = [];
+      if (s) {
+        const add = (key, label, port, toneValue, stateText, meta) => rows.push({ key, label, port, toneValue, stateText, meta });
+        add('qsign', t('qsign'), s.ports.qsign, sv.qsign?.running ? 'ok' : 'muted', sv.qsign?.running ? t('normal') : t('notRunning'), sv.qsign?.pid ? `PID ${sv.qsign.pid}` : sv.qsign?.running ? t('managedByWebui') : '');
+        add('qqnt', t('qqnt'), s.ports.management, sv.qqnt?.running ? 'ok' : 'muted', sv.qqnt?.running ? t('normal') : t('notRunning'),
+          sv.qqnt?.running ? (qqOnline === true ? t('online') : qqOnline === false ? t('loginPending') : '') : '');
+        add('webui', t('webui'), s.ports.webui, sv.webui?.running ? 'ok' : 'muted', sv.webui?.running ? t('normal') : t('notRunning'), '');
+        for (const ep of s.endpoints || []) {
+          let epTone = 'muted'; let epState = t('configured');
+          if (!ep.enabled) epState = t('disabled');
+          else if (ep.running === true) { epTone = 'ok'; epState = t('normal'); }
+          else if (ep.running === false) { epTone = 'bad'; epState = t('notListening'); }
+          const detail = ep.remote || (ep.port ? `${ep.host || '0.0.0.0'}:${ep.port}` : '');
+          const suffix = `${ep.type}${ep.port ? ` · :${ep.port}` : ''}`;
+          rows.push({ key: ep.key, label: ep.name, port: suffix, toneValue: epTone, stateText: epState, meta: detail });
+        }
+      }
+      const timeText = clock(s?.lastCheck);
+      const updateProgress = updateInstall?.percent;
+
+      return h('div', { style: S.root },
+        h('div', { style: S.header },
+          h('div', { style: { minWidth: 0 } }, h('h2', { style: S.title }, t('title')), h('p', { style: S.subtitle }, t('subtitle'))),
+          h('label', { style: S.auto, title: s?.autoStart ? t('autoOn') : t('autoOff') },
+            h('input', { type: 'checkbox', checked: Boolean(s?.autoStart), disabled: working,
+              onChange: (event) => act('setAutoStart', { autoStart: event.target.checked }),
+              style: { accentColor: C.brand, width: 16, height: 16, margin: 0, cursor: working ? 'default' : 'pointer' } }),
+            h('span', null, t('autoStart')))),
+        h('div', { style: S.card },
+          h('div', { style: S.summaryTop },
+            h('span', { style: S.chip(tone) }, h('span', { style: S.dot(tone) }), phaseLabel),
+            s?.startedAt && (phase === 'running' || phase === 'degraded') ? h('span', { style: S.timestamp }, `${t('startedAt')} ${clock(s.startedAt)}`) : null),
+          h('div', { style: S.actions },
+            h('button', { type: 'button', disabled: working || !s || phase === 'running', style: S.btn('primary', working || !s || phase === 'running'), onClick: () => act('start') }, t('start')),
+            h('button', { type: 'button', disabled: working || !s, style: S.btn('secondary', working || !s), onClick: () => act('restart') }, t('restart')),
+            h('button', { type: 'button', disabled: working || !s || (!anyUp && phase === 'stopped'), style: S.btn('stop', working || !s || (!anyUp && phase === 'stopped')), onClick: () => act('stop') }, t('stop')),
+            h('button', { type: 'button', disabled: Boolean(busy) || phase === 'stopping', style: S.btn('secondary', Boolean(busy) || phase === 'stopping'), onClick: () => act('refresh') }, t('refresh'))),
+          busyText ? h('div', { style: S.note('info') }, t(busyText)) : null,
+          error ? h('div', { style: S.note('bad') }, error) : null,
+          !error && s?.lastError ? h('div', { style: S.note('bad') }, s.lastError) : null,
+          note ? h('div', { style: S.note('ok') }, note.text) : null,
+          install ? h('div', { style: S.note('info') },
+            h('div', { style: { fontWeight: 600 } }, `${t(`step_${install.step}`)} · ${install.message || ''}`),
+            h('div', { style: { marginTop: 3 } }, t('installingHint')),
+            typeof install.percent === 'number' ? h('div', { style: S.barOuter }, h('div', { style: S.barInner(Math.max(0, Math.min(100, install.percent))) })) : null) : null),
+        h('div', { style: S.card },
+          h('div', { style: S.sectionHead }, h('span', { style: S.sectionTitle }, t('services')), h('span', { style: S.timestamp }, `${t('lastCheck')} ${timeText}`)),
+          h('div', { style: S.sectionHint }, t('servicesHint')),
+          s ? (rows.length ? rows.map((row) => h('div', { key: row.key, style: S.row },
+            h('div', { style: S.rowName }, row.label, h('span', { style: S.rowPort }, row.port)),
+            h('div', { style: S.rowState }, h('span', { style: S.dot(row.toneValue) }), h('span', null, row.stateText)),
+            h('div', { style: S.rowMeta }, row.meta))) : h('div', { style: S.note('info') }, t('noEndpoints'))) : h('div', { style: S.note('info') }, '…')),
+        h('div', { style: S.card },
+          h('div', { style: S.sectionHead }, h('span', { style: S.sectionTitle }, t('update')),
+            update.checkedAt ? h('span', { style: S.timestamp }, `${t('lastCheck')} ${clock(update.checkedAt)}`) : h('span', { style: S.timestamp }, t('notChecked'))),
+          h('div', { style: S.grid },
+            h('div', { style: S.metric }, h('div', { style: S.metricLabel }, t('currentVersion')), h('div', { style: S.metricValue }, ver(update.currentVersion || s?.currentVersion))),
+            h('div', { style: S.metric }, h('div', { style: S.metricLabel }, t('latestVersion')),
+              h('div', { style: S.metricValue }, ver(update.latestVersion || update.latestTag), update.available ? h('span', { style: { marginLeft: 8, fontSize: 12, fontWeight: 600, color: C.warn } }, t('updateNow')) : null))),
+          h('div', { style: S.toggleRow },
+            h('span', { style: { fontSize: 12.5, color: C.sub } }, `${t('channel')}:`),
+            h('button', { type: 'button', disabled: working || Boolean(busy), style: S.seg(update.channel !== 'prerelease', working || Boolean(busy)), onClick: () => { if (update.channel !== 'stable') act('setUpdateChannel', { channel: 'stable' }); } }, t('stable')),
+            h('button', { type: 'button', disabled: working || Boolean(busy), style: S.seg(update.channel === 'prerelease', working || Boolean(busy)), onClick: () => { if (update.channel !== 'prerelease') act('setUpdateChannel', { channel: 'prerelease' }); } }, t('prerelease'))),
+          h('div', { style: { marginTop: 10 } },
+            h('label', { style: { ...S.auto, color: C.sub }, title: t('autoUpdateHint') },
+              h('input', { type: 'checkbox', checked: Boolean(update.autoUpdate), disabled: working || Boolean(busy),
+                onChange: (event) => act('setAutoUpdate', { autoUpdate: event.target.checked }),
+                style: { accentColor: C.brand, width: 16, height: 16, margin: 0, cursor: working || busy ? 'default' : 'pointer' } }),
+              h('span', { style: { fontWeight: 550, color: C.text } }, t('autoUpdate')))),
+          h('div', { style: S.sectionHint }, t('autoUpdateHint')),
+          h('div', { style: S.actions },
+            h('button', { type: 'button', disabled: working || Boolean(busy), style: S.btn('secondary', working || Boolean(busy)), onClick: () => act('checkUpdate') }, update.checking ? t('checking') : t('checkUpdate')),
+            update.available ? h('button', { type: 'button', disabled: working || Boolean(busy), style: S.btn('primary', working || Boolean(busy)), onClick: () => act('applyUpdate', {}) }, `${update.applying ? t('updating') : t('updateNow')} ${update.latestTag || ver(update.latestVersion)}`) : null),
+          update.applying || update.message ? h('div', { style: S.note('info') },
+            h('div', { style: { fontWeight: 600 } }, `${t('step_update')} · ${update.message || t('updating')}`),
+            typeof updateProgress === 'number' ? h('div', { style: S.barOuter }, h('div', { style: S.barInner(Math.max(0, Math.min(100, updateProgress))) })) : null) : null,
+          update.error ? h('div', { style: S.note('bad') }, update.error) : null),
+        h('details', { style: S.details }, h('summary', { style: S.summary }, t('logs')),
+          h('div', { style: S.logBox }, s?.logs?.length ? s.logs.slice().reverse().map((line, index) => h('div', { key: index, style: S.logLine }, line)) : h('div', null, t('noLogs'))))
+      );
+    }
+
+    function apply(ctx) {
+      const t = ctx.locale.bind(NS);
+      const slots = ctx.get('slots') || ctx.slots;
+      ctx.effect(() => ctx.locale.register(NS, { zh: ZH, en: EN }), 'deepsuki-autostart: locale');
+      slots.inject('main', () => slots.register({ name: 'main', key: PANEL_ID, inject: () => ({ t }) }, DeepSukiPage));
+      slots.inject('sidebar.panellist', () => slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: 30, label: () => t('section') }, DeepSukiIcon));
+    }
+    return { name: 'deepsuki-autostart', inject: ['slots', 'locale'], apply };
+  },
+});

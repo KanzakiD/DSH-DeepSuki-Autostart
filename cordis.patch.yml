@@ -1,0 +1,14 @@
+- insert:
+    - id: deepsuki-autostart
+      name: '@local/dsh-deepsuki-autostart'
+      config:
+        # 已经装过 DeepSuki？取消下一行注释并改成自己的目录，不然会自动下官方包
+        # deepsukiRoot: "D:\\DeepSukiQQNT"
+        qsignPort: 18080
+        managementPort: 6098
+        webuiPort: 6099
+        onebotPort: 5700
+        checkIntervalMs: 2000
+        autoStart: true
+        autoUpdate: false
+        updateChannel: stable
