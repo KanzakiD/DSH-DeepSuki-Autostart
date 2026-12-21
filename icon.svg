@@ -1,4 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#0ea5e9"/>
-  <path d="M8 10h16v2H8zM8 14h16v2H8zM10 20h12v2H10z" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="dsas-bg" x1="14" y1="6" x2="168" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF7FBD"/><stop offset=".5" stop-color="#A766FF"/><stop offset="1" stop-color="#5B3DE0"/>
+    </linearGradient>
+    <radialGradient id="dsas-pink-aura" cx=".12" cy=".92" r=".82">
+      <stop offset="0" stop-color="#FFC2E4" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FFC2E4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dsas-violet-aura" cx=".86" cy=".06" r=".78">
+      <stop offset="0" stop-color="#E2D4FF" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#E2D4FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dsas-halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFD6EE" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#FF9BD4" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#FF9BD4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dsas-petal-fill" cx="0" cy="0" r="71" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".42" stop-color="#FFF7FC"/><stop offset=".78" stop-color="#FFDDEF"/><stop offset="1" stop-color="#FFBEDF"/>
+    </radialGradient>
+    <linearGradient id="dsas-gem" x1="-22" y1="-27" x2="21" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3F1E93"/><stop offset=".55" stop-color="#4A25B8"/><stop offset="1" stop-color="#2A136E"/>
+    </linearGradient>
+    <radialGradient id="dsas-gloss" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="dsas-tile-clip"><rect x="0" y="0" width="180" height="180" rx="34"/></clipPath>
+    <filter id="dsas-petal-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="4.5" stdDeviation="4.2" flood-color="#3A1470" flood-opacity=".38"/>
+    </filter>
+    <filter id="dsas-soft-blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.1"/>
+    </filter>
+  </defs>
+
+  <!-- rounded-square tile: pink-to-violet sakura theme -->
+  <g clip-path="url(#dsas-tile-clip)">
+    <rect x="0" y="0" width="180" height="180" fill="url(#dsas-bg)"/>
+    <rect x="0" y="0" width="180" height="180" fill="url(#dsas-pink-aura)"/>
+    <rect x="0" y="0" width="180" height="180" fill="url(#dsas-violet-aura)"/>
+    <circle cx="90" cy="90" r="78" fill="url(#dsas-halo)"/>
+  </g>
+
+  <!-- sparkles -->
+  <g>
+    <path d="M146 27 C147.2 35.5 149 37.3 157.5 38.5 C149 39.7 147.2 41.5 146 50 C144.8 41.5 143 39.7 134.5 38.5 C143 37.3 144.8 35.5 146 27 Z" fill="#FFFFFF" opacity=".92"/>
+    <path d="M32 137 C32.6 141.4 33.6 142.4 38 143 C33.6 143.6 32.6 144.6 32 149 C31.4 144.6 30.4 143.6 26 143 C30.4 142.4 31.4 141.4 32 137 Z" fill="#FFFFFF" opacity=".8"/>
+    <circle cx="42" cy="151" r="1.4" fill="#FFE2F3" opacity=".8"/>
+  </g>
+
+  <!-- sakura blossom: five notched petals with soft veins -->
+  <g transform="translate(90 89)" filter="url(#dsas-petal-shadow)">
+    <g fill="url(#dsas-petal-fill)" stroke="#FFFFFF" stroke-opacity=".7" stroke-width=".7" stroke-linejoin="round">
+      <path d="M0 -8 C-15 -14 -34 -30 -36 -50 C-38 -62 -28 -73 -15 -70 C-8 -69 -3 -65 0 -59 C3 -65 8 -69 15 -70 C28 -73 38 -62 36 -50 C34 -30 15 -14 0 -8 Z"/>
+      <path d="M0 -8 C-15 -14 -34 -30 -36 -50 C-38 -62 -28 -73 -15 -70 C-8 -69 -3 -65 0 -59 C3 -65 8 -69 15 -70 C28 -73 38 -62 36 -50 C34 -30 15 -14 0 -8 Z" transform="rotate(72)"/>
+      <path d="M0 -8 C-15 -14 -34 -30 -36 -50 C-38 -62 -28 -73 -15 -70 C-8 -69 -3 -65 0 -59 C3 -65 8 -69 15 -70 C28 -73 38 -62 36 -50 C34 -30 15 -14 0 -8 Z" transform="rotate(144)"/>
+      <path d="M0 -8 C-15 -14 -34 -30 -36 -50 C-38 -62 -28 -73 -15 -70 C-8 -69 -3 -65 0 -59 C3 -65 8 -69 15 -70 C28 -73 38 -62 36 -50 C34 -30 15 -14 0 -8 Z" transform="rotate(216)"/>
+      <path d="M0 -8 C-15 -14 -34 -30 -36 -50 C-38 -62 -28 -73 -15 -70 C-8 -69 -3 -65 0 -59 C3 -65 8 -69 15 -70 C28 -73 38 -62 36 -50 C34 -30 15 -14 0 -8 Z" transform="rotate(288)"/>
+    </g>
+    <g fill="none" stroke="#F58CBF" stroke-opacity=".38" stroke-width=".85" stroke-linecap="round" filter="url(#dsas-soft-blur)">
+      <path d="M0 -32 Q0.5 -46 0 -62"/>
+      <path d="M0 -32 Q0.5 -46 0 -62" transform="rotate(72)"/>
+      <path d="M0 -32 Q0.5 -46 0 -62" transform="rotate(144)"/>
+      <path d="M0 -32 Q0.5 -46 0 -62" transform="rotate(216)"/>
+      <path d="M0 -32 Q0.5 -46 0 -62" transform="rotate(288)"/>
+    </g>
+  </g>
+
+  <!-- power medallion -->
+  <g transform="translate(90 89)">
+    <circle r="29" fill="#FFFFFF" fill-opacity=".2"/>
+    <circle r="27.5" fill="url(#dsas-gem)" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="2.2"/>
+    <ellipse cx="-9" cy="-14" rx="15" ry="9" fill="url(#dsas-gloss)" transform="rotate(-24 -9 -14)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linecap="round">
+      <path d="M10.25 -10.25 A14.5 14.5 0 1 1 -10.25 -10.25"/>
+      <path d="M0 -2.5 V -20"/>
+    </g>
+  </g>
+
+  <!-- inner rim highlight -->
+  <rect x=".8" y=".8" width="178.4" height="178.4" rx="33.2" fill="none" stroke="#FFFFFF" stroke-opacity=".24" stroke-width="1.1"/>
 </svg>
