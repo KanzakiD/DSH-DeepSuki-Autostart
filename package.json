@@ -1,7 +1,7 @@
 {
   "name": "@local/dsh-deepsuki-autostart",
   "version": "2.0.0",
-  "description": "让 DeepSuki 跟着 DSH 一起起，顺手管好整套服务和更新。",
+  "description": "DeepSeek Harness 的 DeepSuki 启动与管理插件，支持整套启停、状态监控、自动安装与版本更新。",
   "private": true,
   "type": "module",
   "license": "MIT",
