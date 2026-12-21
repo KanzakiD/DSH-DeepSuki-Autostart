@@ -136,12 +136,13 @@ DSH 数据目录默认为 `%USERPROFILE%\.dsh`，设置 `DSH_HOME` 后使用该�
 
 ## HTTP API
 
-插件复用 DSH 的 Web 服务和同源鉴权，不另外监听随机端口。WebUI 运行时，面板会在后台预取 DSH 同端口的登录入口；点击按钮后由浏览器打开该入口，插件响应时设置 DeepSuki 会话 Cookie，再自动跳转并进入 DeepSuki WebUI。每次点击都会重新获取会话，密码和 CSRF 令牌不会写入页面或日志。
+插件复用 DSH 的 Web 服务和同源鉴权，不另外监听随机端口。WebUI 运行时，面板会在后台预取**相对当前页面源**的登录入口；点击按钮后由浏览器打开该入口，插件响应时设置 DeepSuki 会话 Cookie，再自动跳转到 DSH 同源下的反向代理 `/nyako-deepsuki-v2/api/webui/`。因此桌面端、`127.0.0.1` 以及经 dsh-pocket 的局域网访问都使用各自已连通的地址，不再写死回环主机。每次点击都会重新获取会话，密码和 CSRF 令牌不会写入页面或日志；反向代理只向本机 DeepSuki 转发 `ds_session` Cookie，不会转发 DSH 的鉴权 Cookie。
 
 - `GET /nyako-deepsuki-v2/api/status`
 - `GET /nyako-deepsuki-v2/api/qr`：获取当前 QQ 登录二维码 PNG
-- `GET /nyako-deepsuki-v2/api/open-webui/launch`：返回 DSH 同端口登录入口链接（JSON）
+- `GET /nyako-deepsuki-v2/api/open-webui/launch`：返回相对当前页面源的登录入口路径（JSON）
 - `GET /nyako-deepsuki-v2/api/open-webui`：下发 WebUI 会话 Cookie 并返回自动跳转页
+- `/nyako-deepsuki-v2/api/webui/`：DeepSuki WebUI 的同源反向代理（HTML、JS、CSS 中的根路径自动改写；接口响应保持原样）
 - `POST /nyako-deepsuki-v2/api/action`
 
 `POST` 请求体示例：

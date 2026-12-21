@@ -71,6 +71,14 @@ async function fixture() {
       res.setHeader('Set-Cookie', 'ds_session=test-session-token; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600');
       return res.end(JSON.stringify({ authenticated: true, csrf: 'csrf-test' }));
     }
+    if (req.url === '/') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.end('<!doctype html><script src="/assets/app.js"></script>');
+    }
+    if (req.url === '/assets/app.js') {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      return res.end('fetch("/api/session")');
+    }
     res.statusCode = 404;
     return res.end('{}');
   });
@@ -166,20 +174,20 @@ test('HTTP API serves the QR PNG, retry action, and a one-time WebUI auto-login 
     body = await res.json();
     assert.equal(res.status, 200);
     assert.equal(body.ok, true);
-    assert.match(body.url, /^http:\/\/127\.0\.0\.1:\d+\/nyako-deepsuki-v2\/api\/open-webui\?t=\d+$/);
-    assert.equal(new URL(body.url).port, new URL(api).port);
+    assert.match(body.url, /^\/nyako-deepsuki-v2\/api\/open-webui\?t=\d+$/);
+    assert.equal(new URL(body.url, api).origin, new URL(api).origin);
     assert.doesNotMatch(body.url, /\/launch\//);
-    res = await fetch(body.url, { redirect: 'manual' });
+    res = await fetch(new URL(body.url, api).href, { redirect: 'manual' });
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') || '', /^text\/html;/);
     assert.match(res.headers.get('set-cookie') || '', /^ds_session=test-session-token;/);
     assert.match(res.headers.get('set-cookie') || '', /SameSite=Strict/i);
     const launched = await res.text();
-    assert.match(launched, new RegExp(`location\\.replace\\("http://127\\.0\\.0\\.1:${f.webuiPort}/"\\)`));
-    assert.match(launched, new RegExp(`content="0;url=http://127\\.0\\.0\\.1:${f.webuiPort}/"`));
+    assert.match(launched, /location\.replace\("\/nyako-deepsuki-v2\/api\/webui\/"\)/);
+    assert.match(launched, /content="0;url=\/nyako-deepsuki-v2\/api\/webui\/"/);
     assert.doesNotMatch(launched, /webui-test-password|csrf-test/);
 
-    res = await fetch(body.url, { redirect: 'manual' });
+    res = await fetch(new URL(body.url, api).href, { redirect: 'manual' });
     assert.equal(res.status, 200);
     assert.match(res.headers.get('set-cookie') || '', /^ds_session=test-session-token;/);
 
@@ -191,7 +199,14 @@ test('HTTP API serves the QR PNG, retry action, and a one-time WebUI auto-login 
     assert.match(res.headers.get('set-cookie') || '', /^ds_session=test-session-token;/);
     assert.match(res.headers.get('set-cookie') || '', /SameSite=Strict/i);
     const html = await res.text();
-    assert.match(html, new RegExp(`location\\.replace\\("http://127\\.0\\.0\\.1:${f.webuiPort}/"\\)`));
+    assert.match(html, /location\.replace\("\/nyako-deepsuki-v2\/api\/webui\/"\)/);
     assert.doesNotMatch(html, /webui-test-password|csrf-test/);
+
+    res = await fetch(`${api}/webui/`);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /<script src="\/nyako-deepsuki-v2\/api\/webui\/assets\/app\.js">/);
+    res = await fetch(`${api}/webui/assets/app.js`);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /fetch\("\/nyako-deepsuki-v2\/api\/webui\/api\/session"\)/);
   } finally { await f.cleanup(); }
 });
