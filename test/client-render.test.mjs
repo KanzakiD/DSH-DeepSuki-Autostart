@@ -135,7 +135,7 @@ test('shows the login QR, retry action and one-click WebUI while QQ waits for sc
   assert.equal(images.length, 1);
   assert.match(images[0].props.src, /^\/nyako-deepsuki-v2\/api\/qr\?ts=/);
   assert.equal(images[0].props.alt, 'QQ 登录二维码');
-  const links = findAll(tree, (node) => node.type === 'a');
+  const links = findAll(tree, (node) => node.type === 'a' && node.props.href === '/nyako-deepsuki-v2/api/open-webui');
   assert.equal(links.length, 1);
   assert.equal(links[0].props.href, '/nyako-deepsuki-v2/api/open-webui');
   assert.equal(links[0].props.target, '_blank');
@@ -168,4 +168,28 @@ test('uses a full-height scroll container so versions and updates stay reachable
   assert.equal(content.props.style.maxWidth, 1040);
   assert.match(text(content), /当前版本/);
   assert.match(text(content), /检查更新/);
+});
+
+test('shows plugin self-update status against the GitHub repository main branch', () => {
+  const now = new Date().toISOString();
+  const tree = renderTree(baseStatus({
+    pluginUpdate: {
+      checking: false, currentVersion: '2.0.0', currentCommit: 'a682fc79434cce99f063b9af718c83064a8b0118', currentShort: 'a682fc7',
+      latestCommit: '1234567890abcdef1234567890abcdef12345678', latestShort: '1234567', latestMessage: 'feat: 插件更新检查',
+      latestDate: '2026-12-21T12:00:00Z', latestUrl: 'https://github.com/KanzakiD/dsh-deepsuki-autostart/commit/1234567890abcdef1234567890abcdef12345678',
+      available: true, comparable: true, checkedAt: now, error: null,
+      repo: 'KanzakiD/dsh-deepsuki-autostart', repoUrl: 'https://github.com/KanzakiD/dsh-deepsuki-autostart',
+    },
+  }));
+  const output = text(tree);
+  assert.match(output, /插件自身更新/);
+  assert.match(output, /KanzakiD\/dsh-deepsuki-autostart/);
+  assert.match(output, /v2\.0\.0 · a682fc7/);
+  assert.match(output, /1234567/);
+  assert.match(output, /有新提交/);
+  assert.match(output, /feat: 插件更新检查/);
+  const buttons = findAll(tree, (node) => node.type === 'button' && text(node) === '检查插件更新');
+  assert.equal(buttons.length, 1);
+  const repoLink = findAll(tree, (node) => node.type === 'a' && node.props.href === 'https://github.com/KanzakiD/dsh-deepsuki-autostart');
+  assert.equal(repoLink.length, 1);
 });

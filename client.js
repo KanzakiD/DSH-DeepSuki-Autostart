@@ -37,6 +37,8 @@ window.__ModuleLoader__.load({
       watchdog: '自愈监控', watchdogIdle: '待机', watchdogHealthy: '正常监控中', watchdogRecovering: '自愈后观察中',
       watchdogCooldown: '等待自愈重启', watchdogRestarting: '正在自愈重启', watchdogExhausted: '重试已用尽', watchdogDisabled: '已关闭',
       watchdogRetries: '重试', watchdogNext: '下次自愈', watchdogLast: '最近自愈', abnormalReason: '异常原因', recentAbnormal: '最近异常', recovered: '已恢复',
+      pluginUpdate: '插件自身更新', pluginHint: '检查 GitHub 仓库 KanzakiD/dsh-deepsuki-autostart 的 main 分支最新提交',
+      pluginCurrent: '本地版本', pluginLatest: '仓库最新', pluginCheck: '检查插件更新', pluginAvailable: '有新提交', pluginUpToDate: '已是最新', pluginIncomparable: '无法比较', pluginNoLocalGit: '本地没有 Git 提交记录，只能显示仓库最新提交', pluginOpenRepo: '打开仓库',
     };
     const EN = {
       section: 'DeepSuki Launcher', title: 'DeepSuki Launcher', subtitle: 'Manage QSign, QQNT, WebUI and OneBot services as one stack; first run can install the official package',
@@ -67,6 +69,8 @@ window.__ModuleLoader__.load({
       watchdog: 'Self-heal', watchdogIdle: 'Idle', watchdogHealthy: 'Monitoring', watchdogRecovering: 'Observing after recovery',
       watchdogCooldown: 'Waiting to restart', watchdogRestarting: 'Self-healing', watchdogExhausted: 'Retries exhausted', watchdogDisabled: 'Disabled',
       watchdogRetries: 'Retries', watchdogNext: 'Next retry', watchdogLast: 'Last recovery', abnormalReason: 'Failure reason', recentAbnormal: 'Recent failure', recovered: 'recovered',
+      pluginUpdate: 'Plugin updates', pluginHint: 'Check the latest commit on main at GitHub KanzakiD/dsh-deepsuki-autostart',
+      pluginCurrent: 'Local version', pluginLatest: 'Latest on GitHub', pluginCheck: 'Check plugin updates', pluginAvailable: 'New commit available', pluginUpToDate: 'Up to date', pluginIncomparable: 'Cannot compare', pluginNoLocalGit: 'No local Git metadata; only the latest repository commit can be shown', pluginOpenRepo: 'Open repository',
     };
 
     const C = {
@@ -195,6 +199,12 @@ window.__ModuleLoader__.load({
       const phase = s?.phase || 'stopped';
       const sv = s?.services || {};
       const update = s?.update || {};
+      const pu = s?.pluginUpdate || {};
+      const pluginChecked = Boolean(pu.checkedAt);
+      const pluginTone = pu.available ? 'warn' : pluginChecked && pu.comparable ? 'ok' : 'muted';
+      const pluginStateText = pu.available ? t('pluginAvailable') : pluginChecked && pu.comparable ? t('pluginUpToDate') : pluginChecked ? t('pluginIncomparable') : t('notChecked');
+      const pluginDate = pu.latestDate ? new Date(pu.latestDate) : null;
+      const pluginDateText = pluginDate && !Number.isNaN(pluginDate.getTime()) ? pluginDate.toLocaleString([], { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
       const installing = Boolean(s?.install) || Boolean(update.applying) || phase === 'installing' || phase === 'starting';
       const working = Boolean(busy) || installing || phase === 'stopping';
       const anyUp = Object.values(sv).some((item) => item.running);
@@ -344,6 +354,25 @@ window.__ModuleLoader__.load({
             h('div', { style: { fontWeight: 600 } }, `${t('step_update')} · ${update.message || t('updating')}`),
             typeof updateProgress === 'number' ? h('div', { style: S.barOuter }, h('div', { style: S.barInner(Math.max(0, Math.min(100, updateProgress))) })) : null) : null,
           update.error ? h('div', { style: S.note('bad') }, update.error) : null),
+        h('div', { style: S.card },
+          h('div', { style: S.sectionHead },
+            h('span', { style: { ...S.sectionTitle, display: 'inline-flex', alignItems: 'center', gap: 8 } }, h('span', { style: S.dot(pluginTone) }), t('pluginUpdate')),
+            h('span', { style: S.timestamp }, pluginChecked ? `${t('lastCheck')} ${clock(pu.checkedAt)}` : t('notChecked'))),
+          h('div', { style: S.sectionHint }, t('pluginHint')),
+          h('div', { style: S.grid },
+            h('div', { style: S.metric }, h('div', { style: S.metricLabel }, t('pluginCurrent')),
+              h('div', { style: S.metricValue }, `${pu.currentVersion ? ver(pu.currentVersion) : '—'}${pu.currentShort ? ` · ${pu.currentShort}` : ''}`)),
+            h('div', { style: S.metric }, h('div', { style: S.metricLabel }, t('pluginLatest')),
+              h('div', { style: S.metricValue }, pu.latestShort || '—', pluginChecked ? h('span', { style: { marginLeft: 8, fontSize: 12, fontWeight: 600, color: pluginTone === 'warn' ? C.warn : pluginTone === 'ok' ? C.ok : C.muted } }, pluginStateText) : null))),
+          pluginChecked && !pu.comparable && !pu.error ? h('div', { style: S.note('warn') }, t('pluginNoLocalGit')) : null,
+          pu.latestMessage ? h('div', { style: S.note('info') },
+            h('span', { style: { fontWeight: 600 } }, `${pu.latestShort}${pluginDateText ? ` · ${pluginDateText}` : ''} `), pu.latestMessage) : null,
+          pu.error ? h('div', { style: S.note('bad') }, pu.error) : null,
+          h('div', { style: S.actions },
+            h('button', { type: 'button', disabled: Boolean(busy) || Boolean(pu.checking), style: S.btn('secondary', Boolean(busy) || Boolean(pu.checking)), onClick: () => act('checkPluginUpdate') },
+              busy === 'checkPluginUpdate' || pu.checking ? t('checking') : t('pluginCheck')),
+            h('a', { href: pu.repoUrl || 'https://github.com/KanzakiD/dsh-deepsuki-autostart', target: '_blank', rel: 'noopener noreferrer',
+              style: { ...S.btn('secondary', false), textDecoration: 'none', display: 'inline-flex', alignItems: 'center' } }, t('pluginOpenRepo')))),
         h('details', { style: S.details }, h('summary', { style: S.summary }, t('logs')),
           h('div', { style: S.logBox }, s?.logs?.length ? s.logs.slice().reverse().map((line, index) => h('div', { key: index, style: S.logLine }, line)) : h('div', null, t('noLogs')))))
       );
