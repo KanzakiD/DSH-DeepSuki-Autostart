@@ -15,7 +15,7 @@ DSH-DeepSuki-启动器是面向 DeepSeek Harness（DSH）的本地插件，用�
 - **按依赖顺序启动**：先启动 QSign 并等待签名端口就绪，再启动 QQNT 和 WebUI，避免服务因依赖未就绪而启动失败。
 - **首次自动部署**：安装目录缺少完整程序时，从 GitHub Release 下载官方 Windows x64 一键包，校验 SHA-256 后解压。未安装 QSign 时，通过官方 WebUI 的安装接口完成部署。
 - **实时状态同步**：从 DeepSuki 管理接口读取端点信息，显示实际地址与监听状态，同时展示 QQ 登录状态和 OneBot 可用性。
-- **扫码与自动登录**：QQ 等待登录时直接显示登录二维码，并可在手机端确认后自动收起；点击「打开 WebUI 控制台」会通过 DSH 同端口入口下发短期会话 Cookie，自动登录并打开 DeepSuki WebUI。
+- **扫码与自动登录**：QQ 等待登录时直接显示登录二维码，并可在手机端确认后自动收起；点击「打开 WebUI 控制台」会通过一次性登录入口下发短期会话 Cookie，自动登录并打开 DeepSuki WebUI。
 - **版本检查与更新**：支持稳定版和预发布通道，可手动检查或开启自动更新。更新前校验发布包、备份旧程序，替换失败时回滚，启动失败时尝试恢复旧版本。
 - **插件自身更新检查**：读取本地 Git 提交并对照 GitHub 仓库 `main` 分支的最新提交；面板显示当前版本/提交、最新提交说明和检查结果。只提示是否有更新，不会自动替换正在运行的插件。
 - **日志脱敏**：最近事件和运行日志中的令牌、密码和密钥会被替换为 `***`。
@@ -136,12 +136,12 @@ DSH 数据目录默认为 `%USERPROFILE%\.dsh`，设置 `DSH_HOME` 后使用该�
 
 ## HTTP API
 
-插件复用 DSH 的 Web 服务和同源鉴权，不另外监听随机端口。WebUI 运行时，面板会在后台预取**相对当前页面源**的登录入口；点击按钮后由浏览器打开该入口，插件响应时设置 DeepSuki 会话 Cookie，再自动跳转到 DSH 同源下的反向代理 `/nyako-deepsuki-v2/api/webui/`。因此桌面端、`127.0.0.1` 以及经 dsh-pocket 的局域网访问都使用各自已连通的地址，不再写死回环主机。每次点击都会重新获取会话，密码和 CSRF 令牌不会写入页面或日志；反向代理只向本机 DeepSuki 转发 `ds_session` Cookie，不会转发 DSH 的鉴权 Cookie。
+WebUI 运行时，面板会在后台预取登录入口。浏览器（`http://` 或 `https://`，包括经 dsh-pocket 的局域网访问）复用已登录的 DSH Web 服务，使用相对当前页面源的入口；插件响应时设置 DeepSuki 会话 Cookie，再进入同源反向代理 `/nyako-deepsuki-v2/api/webui/`，因此不需要额外端口。DSH 桌面窗口运行在 `dsh-app://` 自定义协议下，且交给外部浏览器时没有 DSH 会话，所以桌面端按需懒启动一个仅监听 `127.0.0.1` 随机端口的插件内入口：入口链接 2 分钟内有效、只能使用一次，响应设置 `ds_session` 后直接跳转到 `http://127.0.0.1:6099/`，插件卸载或 DSH 退出时关闭。每次点击都会重新获取会话，密码和 CSRF 令牌不会写入页面或日志；反向代理只向本机 DeepSuki 转发 `ds_session` Cookie，不会转发 DSH 的鉴权 Cookie。
 
 - `GET /nyako-deepsuki-v2/api/status`
 - `GET /nyako-deepsuki-v2/api/qr`：获取当前 QQ 登录二维码 PNG
-- `GET /nyako-deepsuki-v2/api/open-webui/launch`：返回相对当前页面源的登录入口路径（JSON）
-- `GET /nyako-deepsuki-v2/api/open-webui`：下发 WebUI 会话 Cookie 并返回自动跳转页
+- `GET /nyako-deepsuki-v2/api/open-webui/launch`：返回相对当前页面源的登录入口路径；带 `?desktop=1` 时返回一次性 `127.0.0.1` 回环登录入口的绝对地址（JSON）
+- `GET /nyako-deepsuki-v2/api/open-webui`：在 DSH 同源端口下发 WebUI 会话 Cookie 并返回自动跳转页
 - `/nyako-deepsuki-v2/api/webui/`：DeepSuki WebUI 的同源反向代理（HTML、JS、CSS 中的根路径自动改写；接口响应保持原样）
 - `POST /nyako-deepsuki-v2/api/action`
 

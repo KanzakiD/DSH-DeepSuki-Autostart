@@ -7,6 +7,7 @@ window.__ModuleLoader__.load({
     const NS = 'deepsukiAutostart';
     const API = '/nyako-deepsuki-v2/api';
     const PANEL_ID = 'deepsuki';
+    const DESKTOP_LAUNCH = typeof window !== 'undefined' && Boolean(window.location?.protocol) && !/^https?:$/.test(window.location.protocol);
 
     const ZH = {
       section: 'DeepSuki 启动器', title: 'DeepSuki 启动器', subtitle: '整套管理 QSign、QQNT、WebUI 和 OneBot 服务；首次启动可自动下载官方包',
@@ -238,7 +239,7 @@ window.__ModuleLoader__.load({
         let timer = null;
         async function mintLaunch() {
           try {
-            const response = await fetch(`${API}/open-webui/launch`, { credentials: 'same-origin', cache: 'no-store' });
+            const response = await fetch(`${API}/open-webui/launch${DESKTOP_LAUNCH ? '?desktop=1' : ''}`, { credentials: 'same-origin', cache: 'no-store' });
             const body = await response.json();
             if (!stopped && response.ok && body?.ok && body.url) setWebuiLaunch(body.url);
           } catch (_) { /* the normal status polling/retry will refresh it */ }
