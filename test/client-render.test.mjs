@@ -155,3 +155,17 @@ test('service rows share one fixed column grid and hide the QR after the phone c
   assert.equal(new Set(rows.map((node) => node.props.style.gridTemplateColumns)).size, 1);
   assert.ok(rows.every((node) => node.props.style.textAlign === undefined || node.props.style.textAlign === 'left'));
 });
+
+test('uses a full-height scroll container so versions and updates stay reachable', () => {
+  const tree = renderTree(baseStatus());
+  const root = tree;
+  assert.equal(root.props.style.overflowY, 'auto');
+  assert.equal(root.props.style.overflowX, 'hidden');
+  assert.equal(root.props.style.height, '100%');
+  assert.equal(root.props.style.minHeight, 0);
+  assert.equal(root.props.style.scrollbarGutter, 'stable');
+  const content = root.children[0];
+  assert.equal(content.props.style.maxWidth, 1040);
+  assert.match(text(content), /当前版本/);
+  assert.match(text(content), /检查更新/);
+});

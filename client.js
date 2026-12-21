@@ -78,7 +78,8 @@ window.__ModuleLoader__.load({
     };
     const STATUS_COLUMNS = 'minmax(0, 1.35fr) minmax(120px, 0.95fr) minmax(90px, 220px)';
     const S = {
-      root: { maxWidth: 1040, margin: '0 auto', padding: '24px 28px 44px', color: C.text, fontSize: 14, lineHeight: 1.55, boxSizing: 'border-box' },
+      root: { width: '100%', height: '100%', maxHeight: '100%', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarGutter: 'stable' },
+      content: { maxWidth: 1040, margin: '0 auto', padding: '24px 28px 44px', color: C.text, fontSize: 14, lineHeight: 1.55, boxSizing: 'border-box' },
       header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' },
       title: { margin: 0, fontSize: 21, fontWeight: 650, letterSpacing: '-0.01em' },
       subtitle: { margin: '4px 0 0', color: C.sub, fontSize: 13 },
@@ -260,6 +261,7 @@ window.__ModuleLoader__.load({
       const updateProgress = updateInstall?.percent;
 
       return h('div', { style: S.root },
+        h('div', { style: S.content },
         h('div', { style: S.header },
           h('div', { style: { minWidth: 0 } }, h('h2', { style: S.title }, t('title')), h('p', { style: S.subtitle }, t('subtitle'))),
           h('label', { style: S.auto, title: s?.autoStart ? t('autoOn') : t('autoOff') },
@@ -343,7 +345,7 @@ window.__ModuleLoader__.load({
             typeof updateProgress === 'number' ? h('div', { style: S.barOuter }, h('div', { style: S.barInner(Math.max(0, Math.min(100, updateProgress))) })) : null) : null,
           update.error ? h('div', { style: S.note('bad') }, update.error) : null),
         h('details', { style: S.details }, h('summary', { style: S.summary }, t('logs')),
-          h('div', { style: S.logBox }, s?.logs?.length ? s.logs.slice().reverse().map((line, index) => h('div', { key: index, style: S.logLine }, line)) : h('div', null, t('noLogs'))))
+          h('div', { style: S.logBox }, s?.logs?.length ? s.logs.slice().reverse().map((line, index) => h('div', { key: index, style: S.logLine }, line)) : h('div', null, t('noLogs')))))
       );
     }
 
