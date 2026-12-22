@@ -43,7 +43,7 @@ flowchart LR
 
 ## 安装
 
-deepseek harness 首页左上角“插件”→右上角“添加插件”→粘贴“https://github.com/KanzakiD/DSH-DeepSuki-Autostart.git”→点击“安装”
+deepseek harness 首页左上角“插件”→右上角“添加插件”→粘贴 “https://github.com/KanzakiD/DSH-DeepSuki-Autostart.git” → 点击“安装”
 
 ### 使用已有 DeepSuki
 
