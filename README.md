@@ -39,7 +39,7 @@ flowchart LR
 - 可访问 GitHub Releases，用于首次安装和版本检查
 - 无需单独安装 Node.js 或 Python；DeepSuki 一键包已自带 Python
 
-已在 DeepSuki `v0.2.77` 和 QSign `v0.1.4` 上验证。
+已在 DeepSuki `v0.2.77`、`v0.4.0`（临时补全官方漏打包的 WebUI 模块）和 QSign `v0.1.4` 上验证。
 
 ## 安装
 
@@ -74,7 +74,7 @@ deepseek harness 首页左上角“插件”→右上角“添加插件”→粘
 ## 首次启动
 
 1. 插件检查 `deepsukiRoot` 下是否存在完整程序。缺少程序时，下载官方 DeepSuki 一键包并校验 Release 提供的 SHA-256，校验通过后解压。
-2. 如果已安装 QSign，插件会启动并等待签名端口就绪；如果未安装，则先启动 DeepSuki WebUI，登录本机管理接口，并调用官方自带的 QSign 安装器。
+2. 如果已安装 QSign，插件会读取或生成 `data\webui\qsign-management.token`，通过 `DEEPSUKI_QSIGN_MANAGEMENT_TOKEN` 传给 QSign，再启动并等待签名端口就绪，保证 v0.4.0 WebUI 的签名服务管理页可以正常鉴权；如果未安装，则先启动 DeepSuki WebUI，登录本机管理接口，并调用官方自带的 QSign 安装器。
 3. 插件通过官方 `run_trial.py` 启动 QQNT 和 WebUI，并传入 `--defer-login`，不会自动打开浏览器。
 4. 首次使用可直接在启动器面板扫描 QQ 登录二维码，或点击「打开 WebUI 控制台」自动登录后继续操作。登录凭据由 DeepSuki 和 QQ 管理，插件不持久化二维码或登录凭据。
 
